@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import type { ChatUser, ChatMessage } from "./types";
 import ChatHeader from "./ChatHeader";
+import ContactInfoPanel from "./ContactInfoPanel";
 import MessageBubble from "./MessageBubble";
 import MessageInput from "./MessageInput";
-import { getSocket, sendSocketMessage } from "../socket/socket";
+import { subscribePrivateSocket, sendSocketMessage } from "@/socket/socket";
 import { useGetMeQuery } from "../app/userApi";
 import {
   useDeleteMessageMutation,
@@ -15,22 +16,27 @@ import { skipToken } from "@reduxjs/toolkit/query";
 type Props = {
   user: ChatUser;
   onBack?: () => void;
-  setRecentMessages: React.Dispatch<
-    React.SetStateAction<Record<string, string>>
-  >;
+  contactInfoOpen: boolean;
+  setContactInfoOpen: (open: boolean) => void;
+  onStartCall?: (type: "audio" | "video") => void;
 };
 
-export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
+export default function ChatWindow({
+  user,
+  onBack,
+  contactInfoOpen,
+  setContactInfoOpen,
+  onStartCall,
+}: Props) {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
+  const [socket, setSocket] = useState<WebSocket | null>(null);
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(
     null,
   );
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const socketRef = useRef<WebSocket | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const meRef = useRef<any>(null);
 
@@ -44,21 +50,22 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
 
   useEffect(() => {
     setMessage("");
+    setTypingUser(null);
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    return () => {
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    };
   }, [user.id]);
 
   const { data: oldMessages } = useGetMessageQuery(
     me && user ? { senderId: me.id, receiverId: user.id } : skipToken,
   );
 
-  // ================= SOCKET INIT =================
+  // All direct chats share the authenticated application socket.
   useEffect(() => {
     if (!me?.id) return;
-    if (socketRef.current) return;
-
-    socketRef.current = getSocket(me.id);
-  }, [me]);
-
-  const socket = socketRef.current;
+    return subscribePrivateSocket(me.id, setSocket);
+  }, [me?.id]);
 
   // ================= LOAD OLD MESSAGES =================
   useEffect(() => {
@@ -69,6 +76,11 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
       senderId: m.senderId,
       receiverId: m.receiverId,
       message: m.message,
+      attachmentUrl: m.attachmentUrl,
+      mediaType: m.mediaType,
+      fileName: m.fileName,
+      voiceMessage: m.voiceMessage,
+      durationSeconds: m.durationSeconds,
       createdAt: m.createdAt,
       status: m.status || (m.seen ? "seen" : "sent"),
       seen: m.seen || false,
@@ -78,19 +90,7 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
 
     setMessages(normalized);
 
-    // ================= UPDATE SIDEBAR =================
-    if (normalized.length > 0) {
-      const lastMsg = normalized[normalized.length - 1];
-
-      setRecentMessages((prev) => ({
-        ...prev,
-
-        [user.id]: lastMsg.deleted
-          ? "This message was deleted"
-          : lastMsg.message,
-      }));
-    }
-  }, [oldMessages, user.id, setRecentMessages]);
+  }, [oldMessages, user.id]);
 
   // ================= MARK AS SEEN =================
   useEffect(() => {
@@ -109,23 +109,6 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
 
     const handleMessage = (event: MessageEvent) => {
       const data = JSON.parse(event.data);
-
-      // ONLINE USERS
-      if (data.type === "online_list") {
-        setOnlineUsers(data.users || []);
-      }
-
-      // USER ONLINE
-      if (data.type === "user_online") {
-        setOnlineUsers((prev) =>
-          prev.includes(data.userId) ? prev : [...prev, data.userId],
-        );
-      }
-
-      // USER OFFLINE
-      if (data.type === "user_offline") {
-        setOnlineUsers((prev) => prev.filter((id) => id !== data.userId));
-      }
 
       // ================= NEW MESSAGE =================
       if (data.type === "message") {
@@ -149,16 +132,6 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
           return [...prev, newMessage];
         });
 
-        setRecentMessages((prev) => ({
-          ...prev,
-
-          [newMessage.senderId === meRef.current?.id
-            ? newMessage.receiverId
-            : newMessage.senderId]: newMessage.deleted
-            ? "This message was deleted"
-            : newMessage.message,
-        }));
-
         //===Instant seen ====
         if (
           newMessage.receiverId === meRef.current?.id &&
@@ -179,6 +152,11 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
           senderId: msg.senderId,
           receiverId: msg.receiverId,
           message: msg.message,
+          attachmentUrl: msg.attachmentUrl,
+          mediaType: msg.mediaType,
+          fileName: msg.fileName,
+          voiceMessage: msg.voiceMessage,
+          durationSeconds: msg.durationSeconds,
           createdAt: msg.createdAt,
           status: msg.status || (msg.seen ? "seen" : "sent"),
           seen: msg.seen || false,
@@ -236,17 +214,22 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
         );
       }
 
-      // TYPING
-      if (data.type === "typing") {
-        setTypingUser(data.senderId);
-
-        if (typingTimeoutRef.current) {
-          clearTimeout(typingTimeoutRef.current);
-        }
-
-        typingTimeoutRef.current = setTimeout(() => {
+      // Private typing is scoped to this conversation and receiver account.
+      if (
+        data.type === "typing" &&
+        data.senderId === user.id &&
+        data.receiverId === meRef.current?.id
+      ) {
+        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+        if (data.active) {
+          setTypingUser(data.senderName || user.name);
+          typingTimeoutRef.current = setTimeout(
+            () => setTypingUser(null),
+            3500,
+          );
+        } else {
           setTypingUser(null);
-        }, 1200);
+        }
       }
 
       // ================= SEEN UPDATE (FIXED) =================
@@ -273,7 +256,7 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
     return () => {
       socket.removeEventListener("message", handleMessage);
     };
-  }, [socket, user]);
+  }, [socket, user.id, user.name]);
 
   // ================= AUTO SCROLL =================
   useEffect(() => {
@@ -350,60 +333,66 @@ export default function ChatWindow({ user, onBack, setRecentMessages }: Props) {
       <div className="shadow-sm">
         <ChatHeader
           user={user}
-          isOnline={onlineUsers.includes(user.id)}
+          isOnline={user.isOnline}
+          typingText={typingUser ? `${typingUser} is typing...` : undefined}
           onBack={onBack}
+          onOpenContactInfo={() => setContactInfoOpen(true)}
+          onStartCall={onStartCall}
         />
       </div>
 
-      {/* CHAT AREA */}
-      <div className="flex-1 overflow-y-auto px-6 md:px-10 py-6 space-y-4">
-        {/* WELCOME */}
-        <div className="text-center mb-6">
-          <h2 className="text-lg font-semibold text-gray-500">
-            Chat with {user.name}
-          </h2>
-          <p className="text-sm text-gray-400">Secure real-time messaging ⚡</p>
-        </div>
+      <div className="relative flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* CHAT AREA */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 md:px-10 py-6 space-y-4">
+            {/* WELCOME */}
+            <div className="text-center mb-6">
+              <h2 className="text-lg font-semibold text-gray-500">
+                Chat with {user.name}
+              </h2>
+              <p className="text-sm text-gray-400">
+                Secure real-time messaging ⚡
+              </p>
+            </div>
 
-        {/* MESSAGES */}
-        <div className="space-y-3">
-          {messages.map((chat) => (
-            <div key={chat.id} className="animate-fadeIn">
-              <MessageBubble
-                message={chat}
-                currentUserId={me?.id || ""}
-                onEdit={handleEditMessage}
-                onDelete={handleDeleteMessage}
+            {/* MESSAGES */}
+            <div className="space-y-3">
+              {messages.map((chat) => (
+                <div key={chat.id} className="animate-fadeIn">
+                  <MessageBubble
+                    message={chat}
+                    currentUserId={me?.id || ""}
+                    onEdit={handleEditMessage}
+                    onDelete={handleDeleteMessage}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div ref={bottomRef} />
+          </div>
+
+          {/* INPUT */}
+          <div className="sticky bottom-0 px-4 md:px-8 py-4 bg-white/800 backdrop-blur-xl">
+            <div className="max-w-5xl mx-auto bg-white/800 rounded-2xl shadow-md px-3 py-2">
+              <MessageInput
+                message={message}
+                setMessage={setMessage}
+                onSend={sendMessage}
+                socket={socket}
+                meId={me?.id}
+                receiverId={user.id}
               />
             </div>
-          ))}
-        </div>
-
-        {/* TYPING */}
-        {typingUser === user.id && (
-          <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow w-fit">
-            <span className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"></span>
-            <span className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce delay-150"></span>
-            <span className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce delay-300"></span>
-            <p className="text-sm text-gray-500">typing...</p>
           </div>
-        )}
-
-        <div ref={bottomRef} />
-      </div>
-
-      {/* INPUT */}
-      <div className="sticky bottom-0 px-4 md:px-8 py-4 bg-white/800 backdrop-blur-xl">
-        <div className="max-w-5xl mx-auto bg-white/800 rounded-2xl shadow-md px-3 py-2">
-          <MessageInput
-            message={message}
-            setMessage={setMessage}
-            onSend={sendMessage}
-            socket={socket}
-            meId={me?.id}
-            receiverId={user.id}
-          />
         </div>
+        {contactInfoOpen && (
+          <ContactInfoPanel
+            user={user}
+            messages={messages}
+            onClose={() => setContactInfoOpen(false)}
+          />
+        )}
       </div>
     </div>
   );

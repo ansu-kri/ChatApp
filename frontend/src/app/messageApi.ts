@@ -1,4 +1,5 @@
 import apiSlice from "./api";
+import { userApis } from "./userApi";
 
 
 export interface Message {
@@ -11,6 +12,13 @@ export interface Message {
     deleted?: boolean;
 }
 
+export interface MessageMutationResponse {
+    id: string;
+    message?: string;
+    edited?: boolean;
+    deleted?: boolean;
+}
+
 export interface User {
     id: string;
     name: string;
@@ -19,6 +27,10 @@ export interface User {
 
 export const messageApis = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
+        markAllRead: builder.mutation<{ updated: number }, void>({
+            query: () => ({ url: "/api/messages/read-all", method: "PATCH" }),
+            invalidatesTags: ["User", "Messages"],
+        }),
         //Get messages between two users
         getMessage: builder.query<
         Message[],
@@ -32,7 +44,7 @@ export const messageApis = apiSlice.injectEndpoints({
 
         //Edit Message
         editMessage: builder.mutation<
-            any,
+            MessageMutationResponse,
             { id: string; message: string }
         >({
             query: ({ id, message }) => ({
@@ -40,19 +52,41 @@ export const messageApis = apiSlice.injectEndpoints({
                 method: "PUT",
                 body: { message },
             }),
+            async onQueryStarted({ id, message }, { dispatch, queryFulfilled }) {
+                try {
+                    await queryFulfilled;
+                    dispatch(userApis.util.updateQueryData("getUsers", undefined, (users) => {
+                        const user = users.find((candidate) => candidate.latestMessageId === id);
+                        if (user) user.recentMessage = message;
+                    }));
+                } catch {
+                    // A failed edit must not change the cached sidebar preview.
+                }
+            },
         }),
 
         //Delete Message
         deleteMessage: builder.mutation<
-            any,
+            MessageMutationResponse,
             string
         >({
             query: (id) => ({
                 url: `/api/messages/delete/${id}`,
                 method: "DELETE",
             }),
+            async onQueryStarted(id, { dispatch, queryFulfilled }) {
+                try {
+                    await queryFulfilled;
+                    dispatch(userApis.util.updateQueryData("getUsers", undefined, (users) => {
+                        const user = users.find((candidate) => candidate.latestMessageId === id);
+                        if (user) user.recentMessage = "This message was deleted";
+                    }));
+                } catch {
+                    // A failed delete must not change the cached sidebar preview.
+                }
+            },
         }),
     }),
 });
 
-export const { useGetMessageQuery, useEditMessageMutation, useDeleteMessageMutation } = messageApis;
+export const { useGetMessageQuery, useEditMessageMutation, useDeleteMessageMutation, useMarkAllReadMutation } = messageApis;

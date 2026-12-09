@@ -26,13 +26,13 @@ function Login() {
         setCredentials({
           token: res.access_token,
           user: {
-            userId: "",
+            userId: res.user?.id || "",
             email,
           },
         })
       );
 
-      toast.success("Login success 🚀");
+      toast.success("Login success");
       navigate("/chat");
     } catch (err: any) {
       const message = err?.data?.detail;

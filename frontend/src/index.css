@@ -2,7 +2,8 @@
 
 /* optional custom animations */
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -13,3 +14,172 @@
 .animate-float {
   animation: float 2.5s ease-in-out infinite;
 }
+/* App-wide themes. The data attribute is set by ThemeProvider. */
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+}
+.theme-toggle {
+  color: #334155;
+  background: #fff;
+  border-color: #e2e8f0;
+}
+:root[data-theme="dark"] body {
+  color: #f8fafc;
+  background: linear-gradient(to bottom right, #20163a, #20163a, #0b0814);
+}
+:root[data-theme="dark"] .theme-toggle {
+  color: #f8fafc;
+  background: #20163a;
+  border-color: rgb(255 255 255 / 0.15);
+}
+:root[data-theme="dark"] .theme-app {
+  background: linear-gradient(
+    to bottom right,
+    #20163a,
+    #20163a,
+    #0b0814
+  ) !important;
+}
+:root[data-theme="light"] .theme-app {
+  background: #f5f7fb !important;
+}
+:root[data-theme="dark"] .theme-sidebar {
+  color: #f8fafc !important;
+  background: linear-gradient(
+    to bottom right,
+    #20163a,
+    #20163a,
+    #0b0814
+  ) !important;
+}
+:root[data-theme="dark"] [class~="bg-white"],
+:root[data-theme="dark"] [class~="bg-white/80"],
+:root[data-theme="dark"] [class~="bg-[#f7f7f7]"],
+:root[data-theme="dark"] [class~="bg-[#f0f2f5]"],
+:root[data-theme="dark"] [class~="bg-[#f5f6f6]"],
+:root[data-theme="dark"] [class~="bg-[#f5f7fb]"],
+:root[data-theme="dark"] [class~="bg-[#e9e9e9]"],
+:root[data-theme="dark"] [class~="bg-gray-100"],
+:root[data-theme="dark"] [class~="bg-green-100"] {
+  background-color: rgb(36 29 52 / 0.92) !important;
+}
+:root[data-theme="dark"] [class~="text-[#111b21]"],
+:root[data-theme="dark"] [class~="text-[#54656f]"],
+:root[data-theme="dark"] [class~="text-[#667781]"],
+:root[data-theme="dark"] [class~="text-gray-800"],
+:root[data-theme="dark"] [class~="text-gray-700"],
+:root[data-theme="dark"] [class~="text-black"] {
+  color: #e5e7eb !important;
+}
+:root[data-theme="dark"] [class~="border-[#e9edef]"],
+:root[data-theme="dark"] [class~="border-[#f0f2f5]"],
+:root[data-theme="dark"] [class~="border-gray-100"],
+:root[data-theme="dark"] [class~="border-gray-200"] {
+  border-color: rgb(255 255 255 / 0.1) !important;
+}
+:root[data-theme="dark"] [class~="hover:bg-[#f5f6f6]"]:hover,
+:root[data-theme="dark"] [class~="hover:bg-[#f0f2f5]"]:hover,
+:root[data-theme="dark"] [class~="hover:bg-[#eaeaea]"]:hover {
+  background-color: rgb(139 92 246 / 0.2) !important;
+}
+:root[data-theme="light"] [class~="from-[#20163a]"],
+:root[data-theme="light"] [class~="from-[#1a1325]"] {
+  background-image: linear-gradient(
+    to bottom right,
+    #fff,
+    #f8fafc,
+    #f1f5f9
+  ) !important;
+}
+:root[data-theme="light"] .theme-sidebar {
+  background: #fff !important;
+  color: #111827 !important;
+}
+:root[data-theme="light"] .theme-sidebar nav {
+  background: #f7f8fa !important;
+  border-color: #e5e7eb !important;
+}
+:root[data-theme="dark"] [class~="bg-[#09090f]"] {
+  background-color: #0b0814 !important;
+}
+:root[data-theme="dark"] [class~="bg-white/10"],
+:root[data-theme="dark"] [class~="bg-white/5"] {
+  background-color: rgb(255 255 255 / 0.06) !important;
+}
+:root[data-theme="light"] [class~="bg-[#09090f]"] {
+  background-color: #f1f5f9 !important;
+}
+:root[data-theme="light"] [class~="bg-white/10"],
+:root[data-theme="light"] [class~="bg-white/5"] {
+  background-color: #fff !important;
+}
+:root[data-theme="light"] [class~="text-white"] {
+  color: #1f2937 !important;
+}
+:root[data-theme="light"] [class~="text-gray-300"],
+:root[data-theme="light"] [class~="text-gray-400"] {
+  color: #64748b !important;
+}
+:root[data-theme="light"] [class~="bg-[#181424]"],
+:root[data-theme="light"] [class~="bg-[#111827]/95"],
+:root[data-theme="light"] [class~="bg-[#1F2937]"],
+:root[data-theme="light"] [class~="bg-[#241d34]"],
+:root[data-theme="light"] [class~="bg-[#211522]"],
+:root[data-theme="light"] [class~="bg-[#2a203d]"] {
+  background-color: #fff !important;
+}
+:root[data-theme="light"] [class~="border-white/10"] {
+  border-color: #e5e7eb !important;
+}
+:root[data-theme="dark"] [class~="bg-[#09090f]"] {
+  background-image: linear-gradient(
+    to bottom right,
+    #20163a,
+    #20163a,
+    #0b0814
+  ) !important;
+}
+/* Keep message text readable against the outgoing green bubbles in dark mode. */
+:root[data-theme="dark"] [class*="from-green-200"] {
+  color: #123326 !important;
+}
+:root[data-theme="dark"] [class~="bg-green-100"] {
+  background-color: #baf2cf !important;
+}
+:root[data-theme="dark"] [class~="bg-green-100"][class~="text-black"] {
+  color: #123326 !important;
+}
+:root[data-theme="dark"] [class~="text-gray-500"] {
+  color: #c4bdd2 !important;
+}
+.chat-header { transition: background-color 160ms ease, color 160ms ease; }
+:root[data-theme="dark"] .chat-header { background-color: #20163a !important; border-color: rgb(255 255 255 / .1) !important; }
+:root[data-theme="dark"] [class~="hover:bg-gray-100"]:hover { background-color: rgb(255 255 255 / .08) !important; }
+
+/* Keep the header actions menu legible against the dark theme surface. */
+:root[data-theme="dark"] .chat-menu {
+  color: #e5e7eb !important;
+  background-color: #241d34 !important;
+  --tw-ring-color: rgb(255 255 255 / 0.12);
+}
+:root[data-theme="dark"] .chat-menu [role="menuitem"] {
+  color: #e5e7eb;
+}
+:root[data-theme="dark"] .chat-menu [role="menuitem"].text-red-600 {
+  color: #fda4af;
+}
+:root[data-theme="dark"] .chat-menu [role="menuitem"]:hover {
+  background-color: rgb(255 255 255 / 0.1) !important;
+}
+:root[data-theme="dark"] .chat-menu .border-gray-200 {
+  border-color: rgb(255 255 255 / 0.12) !important;
+}
+
+:root[data-theme="light"] { --modal-surface: #fff; --modal-input: #f8fafc; --modal-text: #1f2937; --modal-muted: #64748b; --modal-placeholder: #94a3b8; --modal-border: #e2e8f0; }
+:root[data-theme="dark"] { --modal-surface: #181424; --modal-input: #241d34; --modal-text: #f8fafc; --modal-muted: #c4bdd2; --modal-placeholder: #a8a1b5; --modal-border: rgb(255 255 255 / 0.1); }

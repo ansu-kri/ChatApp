@@ -3,6 +3,11 @@ export type ChatMessage = {
   senderId: string;
   receiverId: string;
   message: string;
+  attachmentUrl?: string;
+  mediaType?: string;
+  fileName?: string;
+  voiceMessage?: boolean;
+  durationSeconds?: number;
   createdAt: string;
   status: "sent" | "delivered" | "seen";
   seen?: boolean;
@@ -13,6 +18,8 @@ export type ChatMessage = {
 export type ChatUser = {
   id: string;
   name: string;
+  email?: string;
+  phone?: string;
   avatar: string;
   recentMessage: string;
   lastChatTime: string;
@@ -22,4 +29,39 @@ export type ChatUser = {
   unreadCount?: number;
   createdAt?: string;
   lastSeen?: string;
+  lastChatAt?: string | null;
+  latestMessageId?: string | null;
 };
+
+export interface GroupMember {
+  id: string;
+  name: string;
+  avatar?: string;
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  avatar?: string;
+  groupImage?: string;
+  createdBy?: string;
+  members: GroupMember[];
+  messages?: ChatMessage[];
+}
+
+export interface GroupMessage {
+  id: string;
+  senderId: string;
+  senderName?: string;
+  groupId: string;
+  message: string;
+  attachmentUrl?: string;
+  mediaType?: string;
+  fileName?: string;
+  voiceMessage?: boolean;
+  durationSeconds?: number;
+  createdAt: string;
+  status?: string;
+  edited?: boolean;
+  deleted?: boolean;
+}

@@ -5,12 +5,13 @@ import type {
   FetchBaseQueryError,
 } from "@reduxjs/toolkit/query";
 import { clearCredentials } from "./auth/authSlice";
+import { API_BASE_URL } from "./apiConfig";
 
-const BASE_URL = "http://localhost:5000/api";
+export { API_BASE_URL } from "./apiConfig";
 
 // ✅ baseQuery with JWT injection
 const baseQuery = fetchBaseQuery({
-  baseUrl: BASE_URL,
+  baseUrl: API_BASE_URL,
   prepareHeaders: (headers) => {
     const token = localStorage.getItem("token");
 
@@ -45,7 +46,7 @@ const baseQueryWithReauth: BaseQueryFn<
 const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Auth", "User", "Messages", "Groups"],
+  tagTypes: ["Auth", "User", "Messages", "Groups", "Notifications"],
   endpoints: () => ({}),
 });
 

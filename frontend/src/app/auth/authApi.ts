@@ -16,6 +16,11 @@ export interface LoginRequest {
 export interface LoginResponse {
   access_token: string;
   token_type: string;
+  user?: {
+    id: string;
+    name?: string;
+    createdAt?: string | null;
+  };
 }
 
 export const authApis = apiSlice.injectEndpoints({
@@ -23,7 +28,7 @@ export const authApis = apiSlice.injectEndpoints({
     //signup
     signup: builder.mutation<SignupResponse, SignupRequest>({
       query: (userData) => ({
-        url: "/auth/signup",
+        url: "/api/auth/signup",
         method: "POST",
         body: userData,
       }),
@@ -38,7 +43,7 @@ export const authApis = apiSlice.injectEndpoints({
         formData.append("password", userData.password);
 
         return {
-          url: "/auth/login",
+          url: "/api/auth/login",
           method: "POST",
           body: formData,
           headers: {
@@ -67,7 +72,7 @@ export const authApis = apiSlice.injectEndpoints({
     // }),
     logout: builder.mutation<{ message: string }, void>({
       query: () => ({
-        url: "/auth/logout",
+        url: "/api/auth/logout",
         method: "POST",
       }),
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
