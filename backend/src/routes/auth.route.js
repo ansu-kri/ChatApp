@@ -1,9 +1,12 @@
-const express = require('express');
-const {signup,login} = require("../controllers/auth.controllers")
+const express = require("express");
+const { asyncRoute } = require("../lib/compat");
+const { requireBearerToken } = require("../middleware/security.middleware");
+const controller = require("../controllers/auth.controller");
+
 const router = express.Router();
 
-router.post("/signup", signup);
+router.post("/signup", asyncRoute(controller.signup));
+router.post("/login", asyncRoute(controller.login));
+router.post("/logout", requireBearerToken, asyncRoute(controller.logout));
 
-router.post("/login",login);
-
-module.exports = router
+module.exports = router;

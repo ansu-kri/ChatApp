@@ -1,16 +1,14 @@
 const mongoose = require('mongoose');
 
-const connectDB = async()=>{
-    try{
-        const { MONGO_URI } = process.env;
-        if(!MONGO_URI) throw new Error("MONGO_URI is not set");
-        await mongoose.connect(process.env.MONGO_URI)
-        console.log("mongodb connected")
-    }
-    catch(error){
-        console.log("Error connecting to mongodb", error)
-        process.exit(1)  //1 is for erro and 0 is for success
-    }
-}
+const connectDB = async () => {
+    const uri = process.env.MONGO_URL || process.env.MONGO_URI;
+    if (!uri) throw new Error("MONGO_URL or MONGO_URI is not set");
+
+    const options = process.env.DATABASE_NAME
+        ? { dbName: process.env.DATABASE_NAME }
+        : undefined;
+    await mongoose.connect(uri, options);
+    console.log("MongoDB connected");
+};
 
 module.exports = connectDB

@@ -1,39 +1,14 @@
 const express = require("express");
+const { asyncRoute } = require("../lib/compat");
+const { requireBearerToken } = require("../middleware/security.middleware");
+const controller = require("../controllers/message.controller");
+
 const router = express.Router();
+router.use(requireBearerToken);
 
-const messageController = require("../controllers/message.controllers");
-const { protectRoute } = require("../middleware/auth.middleware");
-const { messageLimiter } = require("../middleware/ratelimit.middleware");
-const upload = require("../middleware/upload.middleware");
-
-// Channel messages
-router.get(
-  "/channel/:channelId",
-  protectRoute,
-  messageController.getChannelMessages
-);
-
-router.post(
-  "/channel/:channelId",
-  protectRoute,
-  messageLimiter,
-  upload.single("file"),
-  messageController.sendChannelMessage
-);
-
-// DM messages
-router.get(
-  "/dm/:userId",
-  protectRoute,
-  messageController.getDMMessages
-);
-
-router.post(
-  "/dm/:userId",
-  protectRoute,
-  messageLimiter,
-  upload.single("file"),
-  messageController.sendDMMessage
-);
+router.patch("/read-all", asyncRoute(controller.markAllRead));
+router.get("/:senderId/:receiverId", asyncRoute(controller.getConversation));
+router.put("/edit/:message_id", asyncRoute(controller.editMessage));
+router.delete("/delete/:message_id", asyncRoute(controller.deleteMessage));
 
 module.exports = router;
