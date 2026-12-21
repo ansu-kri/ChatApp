@@ -27,6 +27,9 @@ export interface Group {
     groupImage?: string;
     createdBy?: string;
     admins?: string[];
+    lastMessage?: string;
+    lastMessageAt?: string | null;
+    unreadCount?: number;
 }
 
 export interface CreateGroupResponse {

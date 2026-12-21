@@ -5,7 +5,9 @@ import ContactInfoPanel from "./ContactInfoPanel";
 import MessageBubble from "./MessageBubble";
 import MessageInput from "./MessageInput";
 import { subscribePrivateSocket, sendSocketMessage } from "@/socket/socket";
-import { useGetMeQuery } from "../app/userApi";
+import { userApis, useGetMeQuery } from "../app/userApi";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "@/app/store";
 import {
   useDeleteMessageMutation,
   useEditMessageMutation,
@@ -28,6 +30,7 @@ export default function ChatWindow({
   setContactInfoOpen,
   onStartCall,
 }: Props) {
+  const dispatch = useDispatch<AppDispatch>();
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [socket, setSocket] = useState<WebSocket | null>(null);
@@ -96,12 +99,22 @@ export default function ChatWindow({
   useEffect(() => {
     if (!me?.id || !user?.id) return;
 
-    sendSocketMessage({
-      type: "seen",
-      senderId: user.id,
-      receiverId: me.id,
-    });
-  }, [user, me]);
+    dispatch(userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
+      const conversation = cachedUsers.find((candidate) => candidate.id === user.id);
+      if (conversation) conversation.unreadCount = 0;
+    }));
+
+    const markRead = () => {
+      sendSocketMessage({
+        type: "seen",
+        senderId: user.id,
+        receiverId: me.id,
+      });
+    };
+    if (socket?.readyState === WebSocket.OPEN) markRead();
+    else socket?.addEventListener("open", markRead, { once: true });
+    return () => socket?.removeEventListener("open", markRead);
+  }, [dispatch, socket, user.id, me?.id]);
 
   // ================= SOCKET EVENTS =================
   useEffect(() => {
@@ -291,6 +304,12 @@ export default function ChatWindow({
     }
 
     // ================= NEW MESSAGE =================
+    sendSocketMessage({
+      type: "seen",
+      senderId: user.id,
+      receiverId: me.id,
+    });
+
     sendSocketMessage({
       type: "message",
       senderId: me.id,

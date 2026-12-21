@@ -1,5 +1,4 @@
 ﻿import { MessageCircle } from "lucide-react";
-import { useGetNotificationsQuery } from "@/app/notificationApi";
 
 type Props = {
   active: boolean;
@@ -8,12 +7,9 @@ type Props = {
 };
 
 export default function NotificationCenter({ active, unreadChats, onChatClick }: Props) {
-  const { data: notifications = [] } = useGetNotificationsQuery();
-  const notificationCount = notifications.reduce(
-    (total, notification) => total + (notification.read ? 0 : 1),
-    0,
-  );
-  const badgeCount = notificationCount || unreadChats;
+  // This badge represents unread conversations. Call and activity notifications
+  // are handled in the notification center and must not keep the Chats badge lit.
+  const badgeCount = unreadChats;
 
   return (
     <button

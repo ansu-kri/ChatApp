@@ -362,8 +362,8 @@ const handlePrivateEvent = async (userId, socket, event) => {
       })
       .toArray();
     const messageIds = messages.map((message) => String(message._id));
-    await collection("messages").updateMany(
-      { senderId, receiverId: userId },
+    if (messages.length) await collection("messages").updateMany(
+      { _id: { $in: messages.map((message) => message._id) }, senderId, receiverId: userId, seen: { $ne: true } },
       { $set: { seen: true, status: "seen" } },
     );
     await collection("notifications").updateMany(
@@ -381,6 +381,7 @@ const handlePrivateEvent = async (userId, socket, event) => {
     });
     manager.sendUser(senderId, {
       type: "seen_update",
+      conversationId: userId,
       messageIds,
       from: userId,
     });
@@ -672,7 +673,9 @@ const attachFastApiWebSockets = (server) => {
 
     const isGroup = url.pathname.startsWith("/ws/group/");
     const roomId = isGroup ? url.pathname.slice("/ws/group/".length) : null;
-    socket.on("message", (raw) => {
+    let ready = false;
+    const pendingEvents = [];
+    const processEvent = (raw) => {
       let event;
       try { event = JSON.parse(raw.toString()); } catch { return; }
       Promise.resolve(
@@ -683,6 +686,14 @@ const attachFastApiWebSockets = (server) => {
         console.error("WebSocket event failed:", error.message);
         if (socket.readyState === 1) socket.close(1011, "Internal server error");
       });
+    };
+    const markReady = () => {
+      ready = true;
+      while (pendingEvents.length) processEvent(pendingEvents.shift());
+    };
+    socket.on("message", (raw) => {
+      if (!ready) pendingEvents.push(raw);
+      else processEvent(raw);
     });
 
     if (isGroup) {
@@ -701,8 +712,10 @@ const attachFastApiWebSockets = (server) => {
         return;
       }
       manager.addRoom(roomId, userId, socket);
+      markReady();
     } else {
       const becameOnline = manager.addUser(userId, socket);
+      markReady();
       await collection("users").updateOne(
         { _id: new ObjectId(userId) },
         { $set: { isOnline: true, lastSeen: new Date() } },
@@ -727,7 +740,6 @@ const attachFastApiWebSockets = (server) => {
         }),
       });
     }
-
     socket.on("close", async () => {
       if (isGroup) {
         if (

@@ -1,4 +1,4 @@
-﻿import apiSlice from "./api";
+import apiSlice from "./api";
 
 export interface ChatNotification {
   id: string;
@@ -18,6 +18,10 @@ type ReadResult = { updated?: number; deleted?: number; id?: string; read?: bool
 
 export const notificationApis = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
+    markGroupNotificationsRead: builder.mutation<ReadResult, string>({
+      query: (groupId) => ({ url: `/api/notifications/group/${groupId}/read`, method: "PATCH" }),
+      invalidatesTags: ["Notifications", "Groups"],
+    }),
     getNotifications: builder.query<ChatNotification[], void>({
       query: () => ({ url: "/api/notifications", method: "GET" }),
       providesTags: ["Notifications"],
@@ -39,6 +43,7 @@ export const notificationApis = apiSlice.injectEndpoints({
 
 export const {
   useGetNotificationsQuery,
+  useMarkGroupNotificationsReadMutation,
   useMarkNotificationReadMutation,
   useMarkAllNotificationsReadMutation,
   useClearNotificationsMutation,

@@ -28,11 +28,11 @@ const serializeMembers = async (memberIds) => {
     .map((id) => new ObjectId(id));
   if (!ids.length) return [];
   const users = await collection("users")
-    .find({ _id: { $in: ids } }, { projection: { name: 1, avatar: 1 } })
+    .find({ _id: { $in: ids } }, { projection: { name: 1, fullName: 1, avatar: 1 } })
     .toArray();
   return users.map((user) => ({
     id: String(user._id),
-    name: user.name || "",
+    name: user.name || user.fullName || "",
     avatar: user.avatar || "",
   }));
 };
@@ -177,13 +177,42 @@ const listForUser = async (req, res) => {
   const groups = await collection("groups")
     .find({ members: userId, isDeleted: { $ne: true } })
     .toArray();
+  const groupIds = groups.map((group) => String(group._id));
+  const unreadCounts = new Map();
+  if (groupIds.length) {
+    const unread = collection("notifications").aggregate([
+      {
+        $match: {
+          userId,
+          conversationType: "group",
+          conversationId: { $in: groupIds },
+          read: { $ne: true },
+        },
+      },
+      { $group: { _id: "$conversationId", count: { $sum: 1 } } },
+    ]);
+    for await (const item of unread) unreadCounts.set(item._id, item.count);
+  }
+
   const result = [];
   for (const group of groups) {
-    result.push(serializeGroup(group, await serializeMembers(group.members || [])));
+    const groupId = String(group._id);
+    const latestMessage = await collection("group_messages")
+      .find({ $or: [{ groupId }, { roomId: groupId }] })
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(1)
+      .next();
+    result.push({
+      ...serializeGroup(group, await serializeMembers(group.members || [])),
+      lastMessage: latestMessage?.deleted
+        ? "This message was deleted"
+        : latestMessage?.message || "",
+      lastMessageAt: latestMessage ? iso(latestMessage.createdAt, true) : null,
+      unreadCount: unreadCounts.get(groupId) || 0,
+    });
   }
   res.json(result);
 };
-
 const addMembers = async (req, res) => {
   const { memberIds } = req.body || {};
   if (!Array.isArray(memberIds) || !memberIds.length) {

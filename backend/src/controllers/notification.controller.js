@@ -36,6 +36,26 @@ const markAllRead = async (req, res) => {
   res.json({ updated: result.modifiedCount });
 };
 
+const markGroupRead = async (req, res) => {
+  const userId = req.tokenPayload.user_id;
+  const groupId = req.params.group_id;
+  const group = await collection("groups").findOne({
+    _id: objectId(groupId, "group id"),
+    members: userId,
+    isDeleted: { $ne: true },
+  });
+  if (!group) throw new HttpError(403, "You are not a member of this group");
+  const result = await collection("notifications").updateMany(
+    {
+      userId,
+      conversationType: "group",
+      conversationId: groupId,
+      read: { $ne: true },
+    },
+    { $set: { read: true } },
+  );
+  res.json({ updated: result.modifiedCount });
+};
 const clear = async (req, res) => {
   const result = await collection("notifications").deleteMany({
     userId: req.tokenPayload.user_id,
@@ -53,4 +73,4 @@ const markRead = async (req, res) => {
   res.json({ id: req.params.notification_id, read: true });
 };
 
-module.exports = { list, markAllRead, clear, markRead };
+module.exports = { list, markAllRead, markGroupRead, clear, markRead };

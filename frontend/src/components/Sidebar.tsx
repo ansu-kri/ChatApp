@@ -35,6 +35,9 @@ export interface Group {
   groupImage?: string;
   createdBy?: string;
   admins?: string[];
+  lastMessage?: string;
+  lastMessageAt?: string | null;
+  unreadCount?: number;
   avatar?: string;
   messages?: ChatMessage[];
 }
@@ -460,9 +463,21 @@ export default function Sidebar({
                   <span className="block truncate text-[16px] font-medium">
                     {group.name}
                   </span>
-                  <span className="mt-1 block text-[13px] text-[#667781]">
-                    {group.members.length} members
+                  <span className="mt-1 flex items-center justify-between gap-2">
+                    <span className="truncate text-[13px] text-[#667781]">
+                      {group.lastMessage || `${group.members.length} members`}
+                    </span>
+                    {group.lastMessageAt && (
+                      <span className="shrink-0 text-[11px] text-[#667781]">
+                        {new Date(group.lastMessageAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    )}
                   </span>
+                  {!!group.unreadCount && (
+                    <span className="mt-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#25d366] px-1.5 text-[11px] font-semibold text-white">
+                      {group.unreadCount > 99 ? "99+" : group.unreadCount}
+                    </span>
+                  )}
                 </span>
               </button>
             ))}

@@ -16,6 +16,7 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import { subscribeGroupSocket, sendSocketMessage } from "@/socket/socket";
 import { useGetMeQuery } from "@/app/userApi";
 import toast from "react-hot-toast";
+import { useMarkGroupNotificationsReadMutation } from "@/app/notificationApi";
 
 type Props = {
   group: Group;
@@ -54,7 +55,12 @@ export default function GroupChatWindow({
     useRemoveGroupMemberMutation();
   const [leaveGroup, { isLoading: isLeaving }] = useLeaveGroupMutation();
   const [deleteGroup, { isLoading: isDeleting }] = useDeleteGroupMutation();
+  const [markGroupRead] = useMarkGroupNotificationsReadMutation();
 
+  useEffect(() => {
+    if (!currentUserId || !group.id) return;
+    void markGroupRead(group.id).unwrap().catch(() => undefined);
+  }, [currentUserId, group.id, markGroupRead]);
   const { data: groupMessages = [] } = useGetGroupMessageQuery(
     group?.id ? { groupId: group.id } : skipToken,
   );

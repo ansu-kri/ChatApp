@@ -69,8 +69,9 @@ export default function Chat() {
 
     const onMessage = (event: MessageEvent) => {
       const data = JSON.parse(event.data);
+      if (data.type === "group_message") dispatch(apiSlice.util.invalidateTags(["Groups"]));
       if (data.type === "message" && data.data) {
-        dispatch(apiSlice.util.invalidateTags(["Conversation"]));
+        dispatch(apiSlice.util.invalidateTags(["Conversation", "User"]));
         const message = data.data;
         const conversationId =
           message.senderId === userId ? message.receiverId : message.senderId;
@@ -160,9 +161,22 @@ export default function Chat() {
           };
         }
       }
-      if (data.type === "seen_update") dispatch(apiSlice.util.invalidateTags(["Conversation"]));
-      if (data.type === "notifications_read")
-        dispatch(apiSlice.util.invalidateTags(["Notifications"]));
+      if (data.type === "seen_update") {
+        dispatch(apiSlice.util.invalidateTags(["Conversation", "User"]));
+        dispatch(userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
+          const conversation = cachedUsers.find((candidate) => candidate.id === data.conversationId);
+          if (conversation) conversation.unreadCount = 0;
+        }));
+      }
+      if (data.type === "notifications_read") {
+        dispatch(apiSlice.util.invalidateTags(["Notifications", "User"]));
+        if (data.conversationId) {
+          dispatch(userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
+            const conversation = cachedUsers.find((candidate) => candidate.id === data.conversationId);
+            if (conversation) conversation.unreadCount = 0;
+          }));
+        }
+      }
       if (data.type === "online_list") setOnlineUsers(data.users || []);
       if (data.type === "user_online")
         setOnlineUsers((old) =>
