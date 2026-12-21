@@ -27,9 +27,13 @@ export interface User {
 
 export const messageApis = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
+        startConversation: builder.mutation<{ id: string; user: User }, { userId: string }>({
+            query: (body) => ({ url: "/api/messages/conversations", method: "POST", body }),
+            invalidatesTags: ["Conversation"],
+        }),
         markAllRead: builder.mutation<{ updated: number }, void>({
             query: () => ({ url: "/api/messages/read-all", method: "PATCH" }),
-            invalidatesTags: ["User", "Messages"],
+            invalidatesTags: ["User", "Messages", "Conversation"],
         }),
         //Get messages between two users
         getMessage: builder.query<
@@ -89,4 +93,4 @@ export const messageApis = apiSlice.injectEndpoints({
     }),
 });
 
-export const { useGetMessageQuery, useEditMessageMutation, useDeleteMessageMutation, useMarkAllReadMutation } = messageApis;
+export const { useStartConversationMutation, useGetMessageQuery, useEditMessageMutation, useDeleteMessageMutation, useMarkAllReadMutation } = messageApis;

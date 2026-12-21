@@ -7,6 +7,7 @@ const router = express.Router();
 router.use(requireBearerToken);
 
 router.patch("/read-all", asyncRoute(controller.markAllRead));
+router.post("/conversations", asyncRoute(controller.startConversation));
 router.get("/:senderId/:receiverId", asyncRoute(controller.getConversation));
 router.put("/edit/:message_id", asyncRoute(controller.editMessage));
 router.delete("/delete/:message_id", asyncRoute(controller.deleteMessage));

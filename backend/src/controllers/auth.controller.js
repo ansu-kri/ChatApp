@@ -11,51 +11,45 @@ const { createLegacyAccessToken } = require("../lib/jwt");
 
 const signup = async (req, res) => {
   const body = req.body || {};
-  const { name, email, password } = body;
-  if (typeof name !== "string" && typeof body.fullName === "string") {
-    if (!body.fullName || !email || !password) {
-      return res.status(400).json({ message: "All fileds are required" });
-    }
-    if (password.length < 6) {
-      return res.status(400).json({ message: "Password must be 6 characters" });
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.status(400).json({ message: "Invalid email format" });
-    }
-    if (await User.findOne({ email })) {
-      return res.status(400).json({ message: "email already exists" });
-    }
-    const savedUser = await User.create({
-      fullName: body.fullName,
-      email,
-      password: await bcrypt.hash(password, 10),
-    });
-    return res.status(201).json({
-      _id: String(savedUser._id),
-      fullName: savedUser.fullName,
-      email: savedUser.email,
-    });
+  const fullName =
+    typeof body.fullName === "string"
+      ? body.fullName.trim()
+      : typeof body.name === "string"
+        ? body.name.trim()
+        : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const { password } = body;
+
+  if (!fullName || !email || typeof password !== "string" || !password) {
+    throw new HttpError(400, "Full name, email, and password are required");
   }
-  if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string") {
-    throw new HttpError(422, "Invalid signup request");
+  if (fullName.length < 2) throw new HttpError(400, "Name must be at least 2 characters");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new HttpError(400, "Invalid email format");
   }
+  if (password.length < 6) throw new HttpError(400, "Password must be at least 6 characters");
   if (await collection("users").findOne({ email })) {
-    throw new HttpError(400, "Email already exists");
+    throw new HttpError(409, "Email already exists");
   }
 
-  await collection("users").insertOne({
-    name,
+  const result = await collection("users").insertOne({
+    fullName,
+    name: fullName,
     email,
     password: await bcrypt.hash(password, 12),
     createdAt: new Date(),
     avatar: "",
   });
-  res.json({ message: "User Created" });
+  res.status(201).json({
+    message: "User created",
+    access_token: createToken({ user_id: String(result.insertedId), email }),
+    token_type: "bearer",
+    user: { id: String(result.insertedId), name: fullName, fullName, email },
+  });
 };
-
 const login = async (req, res) => {
   const isFormRequest = req.is("application/x-www-form-urlencoded");
-  const email = isFormRequest ? req.body.username : req.body.email;
+  const email = (isFormRequest ? req.body.username : req.body.email)?.trim().toLowerCase();
   const password = req.body.password;
   if (!email || !password) {
     if (isFormRequest) throw new HttpError(422, "Invalid login request");

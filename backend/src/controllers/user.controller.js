@@ -15,10 +15,10 @@ const currentUserObjectId = (req) => {
 
 const serializeUser = (user) => ({
   id: String(user._id),
-  name: user.name || "",
+  name: user.name || user.fullName || "",
   email: user.email || "",
   phone: user.phone || user.phoneNumber || "",
-  avatar: user.avatar || "",
+  avatar: user.avatar || user.profilePic || "",
   createdAt: iso(user.createdAt),
   lastSeen: iso(user.lastSeen, true),
   isOnline: Boolean(user.isOnline),
@@ -155,4 +155,9 @@ const listUsers = async (req, res) => {
   res.json(users);
 };
 
-module.exports = { getMe, updateMe, listUsers };
+const listConversations = async (req, res) => {
+  await listUsers(req, {
+    json: (users) => res.json(users.filter((user) => user.lastChatAt)),
+  });
+};
+module.exports = { getMe, updateMe, listUsers, listConversations };

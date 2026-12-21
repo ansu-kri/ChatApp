@@ -49,6 +49,7 @@ type Props = {
   activeTab: "chats" | "groups";
   onTabChange: (tab: "chats" | "groups") => void;
   onCreateGroup: () => void;
+  onCreateChat: () => void;
   onCallHistory: () => void;
 };
 
@@ -95,6 +96,7 @@ export default function Sidebar({
   activeTab,
   onTabChange,
   onCreateGroup,
+  onCreateChat,
   onCallHistory,
 }: Props) {
   const [search, setSearch] = useState("");
@@ -144,7 +146,7 @@ export default function Sidebar({
   const filteredUsers = useMemo(
     () =>
       users.filter((user) =>
-        user.name.toLowerCase().includes(search.toLowerCase()),
+        user.name.toLowerCase().includes(search.toLowerCase()) || (user.email || "").toLowerCase().includes(search.toLowerCase()),
       ),
     [users, search],
   );
@@ -325,9 +327,9 @@ export default function Sidebar({
               </div>
               <button
                 type="button"
-                onClick={onCreateGroup}
-                title="New group"
-                aria-label="New group"
+                onClick={onCreateChat}
+                title="New chat"
+                aria-label="New chat"
                 className="grid h-9 w-9 place-items-center rounded-full bg-[#00a884] text-white transition-colors hover:bg-[#008f72]"
               >
                 <Plus size={20} />
@@ -471,7 +473,7 @@ export default function Sidebar({
           )}
           {activeTab === "chats" && filteredUsers.length === 0 && (
             <div className="p-6 text-center text-sm text-[#667781]">
-              No chats found
+              No chats yet. Start a new conversation!
             </div>
           )}
         </div>

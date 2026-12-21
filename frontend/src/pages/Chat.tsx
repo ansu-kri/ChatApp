@@ -2,7 +2,7 @@ import Sidebar from "../components/Sidebar";
 import ChatWindow from "../components/ChatWindow";
 import type { ChatUser } from "../components/types";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { userApis, useGetUsersQuery } from "../app/userApi";
+import { userApis, useGetUsersQuery, useGetConversationsQuery } from "../app/userApi";
 import CreateGroupModal from "@/components/CreateGroupModal";
 import { useGetGroupsQuery } from "@/app/groupApi";
 import { useDispatch, useSelector } from "react-redux";
@@ -15,9 +15,14 @@ import toast from "react-hot-toast";
 import { API_BASE_URL } from "@/app/api";
 import CallManager from "@/components/CallManager";
 import CallHistory from "@/components/CallHistory";
+import NewChatModal from "@/components/NewChatModal";
+import { useStartConversationMutation } from "@/app/messageApi";
 
 export default function Chat() {
   const { data: apiUsers = [], isLoading } = useGetUsersQuery();
+  const { data: apiConversations = [], isLoading: conversationsLoading } = useGetConversationsQuery();
+  const [startConversation] = useStartConversationMutation();
+  const [isNewChatOpen, setIsNewChatOpen] = useState(false);
 
   const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
   const [liveLastSeen, setLiveLastSeen] = useState<Record<string, string>>({});
@@ -65,6 +70,7 @@ export default function Chat() {
     const onMessage = (event: MessageEvent) => {
       const data = JSON.parse(event.data);
       if (data.type === "message" && data.data) {
+        dispatch(apiSlice.util.invalidateTags(["Conversation"]));
         const message = data.data;
         const conversationId =
           message.senderId === userId ? message.receiverId : message.senderId;
@@ -154,6 +160,7 @@ export default function Chat() {
           };
         }
       }
+      if (data.type === "seen_update") dispatch(apiSlice.util.invalidateTags(["Conversation"]));
       if (data.type === "notifications_read")
         dispatch(apiSlice.util.invalidateTags(["Notifications"]));
       if (data.type === "online_list") setOnlineUsers(data.users || []);
@@ -260,6 +267,10 @@ export default function Chat() {
     [apiUsers, onlineUsers, liveLastSeen],
   );
 
+  const conversations: ChatUser[] = apiConversations.map((user) => users.find((item) => item.id === user.id) || ({
+    id: user.id, name: user.name, email: user.email, avatar: user.avatar || "", recentMessage: user.recentMessage || "", lastChatAt: user.lastChatAt, latestMessageId: user.latestMessageId, lastChatTime: user.lastChatAt ? new Date(user.lastChatAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "", chats: [], isOnline: onlineUsers.includes(user.id), typing: false, unreadCount: user.unreadCount || 0, lastSeen: liveLastSeen[user.id] || user.lastSeen || "",
+  }));
+
   const activeSelectedUser = selectedUser
     ? users.find((candidate) => candidate.id === selectedUser.id) ||
       selectedUser
@@ -271,7 +282,7 @@ export default function Chat() {
     }
   }, [users]);
 
-  if (isLoading) {
+  if (isLoading || conversationsLoading) {
     return <div>Loading users...</div>;
   }
 
@@ -279,7 +290,7 @@ export default function Chat() {
     <div className="h-screen flex bg-[#f5f7fb] overflow-hidden">
       <div className={`${selectedUser ? "hidden sm:block" : "block"} sm:block`}>
         <Sidebar
-          users={[...users].sort(
+          users={[...conversations].sort(
             (a, b) =>
               (Date.parse(b.lastChatAt || "") || 0) -
               (Date.parse(a.lastChatAt || "") || 0),
@@ -306,6 +317,7 @@ export default function Chat() {
             }
           }}
           onCreateGroup={() => setIsCreateGroupOpen(true)}
+          onCreateChat={() => setIsNewChatOpen(true)}
           onCallHistory={() => setCallHistoryOpen(true)}
         />
       </div>
@@ -380,6 +392,21 @@ export default function Chat() {
           onStartHandled={() => setOutgoingCall(null)}
         />
       )}
+      <NewChatModal
+        isOpen={isNewChatOpen}
+        users={users}
+        onClose={() => setIsNewChatOpen(false)}
+        onSelect={async (candidate) => {
+          try {
+            const result = await startConversation({ userId: candidate.id }).unwrap();
+            setSelectedGroup(null);
+            setSelectedUser({ ...candidate, ...result.user, chats: [], isOnline: onlineUsers.includes(candidate.id), typing: false, unreadCount: 0 });
+            setIsNewChatOpen(false);
+          } catch {
+            toast.error("Could not start this conversation");
+          }
+        }}
+      />
       <CreateGroupModal
         isOpen={isCreateGroupOpen}
         onClose={() => setIsCreateGroupOpen(false)}

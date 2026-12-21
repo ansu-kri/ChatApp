@@ -22,6 +22,10 @@ export const userApis = apiSlice.injectEndpoints({
       providesTags: ["User"],
     }),
 
+    getConversations: builder.query<User[], void>({
+      query: () => ({ url: "/api/user/conversations", method: "GET" }),
+      providesTags: ["Conversation"],
+    }),
     getMe: builder.query<User, void>({
       query: () => ({
         url: "/api/user/me",
@@ -39,5 +43,5 @@ export const userApis = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetUsersQuery, useGetMeQuery, useUpdateMeMutation } =
+export const { useGetUsersQuery, useGetConversationsQuery, useGetMeQuery, useUpdateMeMutation } =
   userApis;

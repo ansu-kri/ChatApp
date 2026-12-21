@@ -6,7 +6,7 @@ const app = require("./src/app");
 const { attachFastApiWebSockets } = require("./src/websocket/websocket");
 const { collection, jwtSecret } = require("./src/lib/compat");
 
-const PORT = Number(process.env.PORT || 8000);
+const PORT = Number(process.env.PORT || 5000);
 
 const start = async () => {
   jwtSecret();

@@ -672,6 +672,19 @@ const attachFastApiWebSockets = (server) => {
 
     const isGroup = url.pathname.startsWith("/ws/group/");
     const roomId = isGroup ? url.pathname.slice("/ws/group/".length) : null;
+    socket.on("message", (raw) => {
+      let event;
+      try { event = JSON.parse(raw.toString()); } catch { return; }
+      Promise.resolve(
+        isGroup
+          ? handleGroupEvent(userId, socket, roomId, event)
+          : handlePrivateEvent(userId, socket, event),
+      ).catch((error) => {
+        console.error("WebSocket event failed:", error.message);
+        if (socket.readyState === 1) socket.close(1011, "Internal server error");
+      });
+    });
+
     if (isGroup) {
       let group;
       try {
@@ -714,23 +727,6 @@ const attachFastApiWebSockets = (server) => {
         }),
       });
     }
-
-    socket.on("message", (raw) => {
-      let event;
-      try {
-        event = JSON.parse(raw.toString());
-      } catch {
-        return;
-      }
-      Promise.resolve(
-        isGroup
-          ? handleGroupEvent(userId, socket, roomId, event)
-          : handlePrivateEvent(userId, socket, event),
-      ).catch((error) => {
-        console.error("WebSocket event failed:", error.message);
-        if (socket.readyState === 1) socket.close(1011, "Internal server error");
-      });
-    });
 
     socket.on("close", async () => {
       if (isGroup) {

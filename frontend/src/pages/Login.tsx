@@ -35,7 +35,7 @@ function Login() {
       toast.success("Login success");
       navigate("/chat");
     } catch (err: any) {
-      const message = err?.data?.detail;
+      const message = err?.data?.message || err?.data?.detail;
 
       if (message === "Invalid email") {
         toast.error("User not found. Redirecting...");
@@ -48,7 +48,7 @@ function Login() {
         return;
       }
 
-      toast.error("Login failed");
+      toast.error(message || "Login failed. Please try again.");
     }
   };
 
@@ -95,6 +95,7 @@ function Login() {
 
             <input
               type="email"
+              required
               placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -110,6 +111,7 @@ function Login() {
 
             <input
               type="password"
+              required
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

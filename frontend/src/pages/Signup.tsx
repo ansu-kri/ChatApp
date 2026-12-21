@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useSignupMutation } from "../app/auth/authApi";
+import { useDispatch } from "react-redux";
+import { setCredentials } from "../app/auth/authSlice";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
@@ -10,6 +12,7 @@ import type { SignupFormData } from "./validation/authSchema";
 
 function Signup() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [signup, { isLoading }] = useSignupMutation();
 
@@ -23,15 +26,16 @@ function Signup() {
 
   const onSubmit = async (data: SignupFormData) => {
     try {
-      const res = await signup(data).unwrap();
+      const response = await signup(data).unwrap();
+      dispatch(setCredentials({
+        token: response.access_token,
+        user: { userId: response.user.id, email: response.user.email },
+      }));
 
-      console.log(res);
-
-      toast.success("Signup successful");
-
-      navigate("/");
+      toast.success("Account created");
+      navigate("/chat", { replace: true });
     } catch (err: any) {
-      const message = err?.data?.detail;
+      const message = err?.data?.message || err?.data?.detail;
 
       if (message === "Email already exists") {
         toast.error("Already registered");
@@ -43,7 +47,7 @@ function Signup() {
         return;
       }
 
-      toast.error("Signup failed");
+      toast.error(message || "Signup failed. Please try again.");
     }
   };
 
