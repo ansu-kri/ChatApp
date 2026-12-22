@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AudioLines, Mic, Square } from "lucide-react";
 import { uploadMedia } from "../app/uploadMedia";
 type Props = {
   socket?: WebSocket | null;
@@ -193,14 +194,19 @@ export default function VoiceMessageControls({
     }
   };
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="voice-control-group flex flex-wrap items-center gap-1">
       {recording ? (
         <button
           type="button"
           onClick={() => rec.current?.stop()}
-          className="text-red-600"
+          title="Stop recording"
+          className="voice-control-button text-red-600"
         >
-          Stop {fmt(seconds)}
+          <Square size={17} aria-hidden="true" />
+          <span className="voice-control-label">Stop {fmt(seconds)}</span>
+          <span className="sr-only">
+            Stop recording, {fmt(seconds)} elapsed
+          </span>
         </button>
       ) : (
         <button
@@ -208,17 +214,29 @@ export default function VoiceMessageControls({
           onClick={startRecording}
           disabled={progress !== null || speech}
           aria-label="Record voice message"
+          title="Record voice message"
+          className="voice-control-button"
         >
-          Record
+          <Mic size={18} aria-hidden="true" />
+          <span className="voice-control-label">Record</span>
         </button>
       )}
       <button
         type="button"
         onClick={speechToText}
         disabled={recording}
-        aria-label="Speech to text"
+        aria-label={speech ? "Stop speech to text" : "Speak to text"}
+        title={speech ? "Stop speech to text" : "Speak to text"}
+        className="voice-control-button"
       >
-        {speech ? "Stop listening" : "Speak to text"}
+        {speech ? (
+          <Square size={17} aria-hidden="true" />
+        ) : (
+          <AudioLines size={18} aria-hidden="true" />
+        )}
+        <span className="voice-control-label">
+          {speech ? "Stop listening" : "Speak to text"}
+        </span>
       </button>
       {blob && !recording && (
         <>

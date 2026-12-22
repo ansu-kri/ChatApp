@@ -338,4 +338,44 @@ html, body, #root { width: 100%; min-height: 100%; }
 @media (max-width: 767px) {
   .chat-composer { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)) !important; }
   .group-members-panel { max-height: 8.5rem; overflow-y: auto; overscroll-behavior: contain; }
+}@media (max-width: 767px) {
+  .message-input-tools { flex: 1 1 100%; }
+  .voice-control-group { flex-wrap: nowrap; }
+  .voice-control-button { display: inline-flex; min-width: 40px; min-height: 40px; align-items: center; justify-content: center; gap: 0.35rem; border-radius: 0.75rem; padding: 0.5rem; }
+  .voice-control-label { display: none; }
+  .message-text-field { min-height: 42px; font-size: 16px; }
+  .message-send-button { min-height: 42px; }
+}
+@media (min-width: 768px) {
+  .voice-control-button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem; }
+  .voice-control-label { display: inline; }
+}@media (max-width: 767px) {
+  .message-input-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "tools tools" "field send";
+    align-items: center;
+    gap: 0.5rem !important;
+  }
+  .message-input-tools { grid-area: tools; width: 100% !important; min-width: 0; }
+  .message-text-field {
+    grid-area: field;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px;
+    padding-inline: 0.75rem !important;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    background: var(--surface-muted) !important;
+    color: var(--text-primary) !important;
+    font-size: 16px;
+    line-height: 1.25;
+    opacity: 1 !important;
+    visibility: visible !important;
+    -webkit-appearance: none;
+  }
+  .message-text-field::placeholder { color: var(--text-muted) !important; opacity: 1; }
+  .message-text-field:focus { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); outline-offset: 1px; }
+  .message-send-button { grid-area: send; min-height: 44px; }
 }

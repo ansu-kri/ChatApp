@@ -2,7 +2,11 @@ import Sidebar from "../components/Sidebar";
 import ChatWindow from "../components/ChatWindow";
 import type { ChatUser } from "../components/types";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { userApis, useGetUsersQuery, useGetConversationsQuery } from "../app/userApi";
+import {
+  userApis,
+  useGetUsersQuery,
+  useGetConversationsQuery,
+} from "../app/userApi";
 import CreateGroupModal from "@/components/CreateGroupModal";
 import { useGetGroupsQuery } from "@/app/groupApi";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,7 +24,8 @@ import { useStartConversationMutation } from "@/app/messageApi";
 
 export default function Chat() {
   const { data: apiUsers = [], isLoading } = useGetUsersQuery();
-  const { data: apiConversations = [], isLoading: conversationsLoading } = useGetConversationsQuery();
+  const { data: apiConversations = [], isLoading: conversationsLoading } =
+    useGetConversationsQuery();
   const [startConversation] = useStartConversationMutation();
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
 
@@ -32,9 +37,7 @@ export default function Chat() {
     type: "audio" | "video";
   } | null>(null);
   const [contactInfoOpen, setContactInfoOpen] = useState(false);
-  const [, setRecentMessages] = useState<Record<string, string>>(
-    {},
-  );
+  const [, setRecentMessages] = useState<Record<string, string>>({});
   const [isCreateGroupOpen, setIsCreateGroupOpen] = useState(false);
   const [callHistoryOpen, setCallHistoryOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"chats" | "groups">("chats");
@@ -69,55 +72,64 @@ export default function Chat() {
 
     const onMessage = (event: MessageEvent) => {
       const data = JSON.parse(event.data);
-      if (data.type === "group_message") dispatch(apiSlice.util.invalidateTags(["Groups"]));
+      if (data.type === "group_message")
+        dispatch(apiSlice.util.invalidateTags(["Groups"]));
       if (data.type === "message" && data.data) {
         dispatch(apiSlice.util.invalidateTags(["Conversation", "User"]));
         const message = data.data;
         const conversationId =
           message.senderId === userId ? message.receiverId : message.senderId;
         dispatch(
-          userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
-            const user = cachedUsers.find(
-              (candidate) => candidate.id === conversationId,
-            );
-            if (!user || !message.id || user.latestMessageId === message.id)
-              return;
+          userApis.util.updateQueryData(
+            "getUsers",
+            undefined,
+            (cachedUsers) => {
+              const user = cachedUsers.find(
+                (candidate) => candidate.id === conversationId,
+              );
+              if (!user || !message.id || user.latestMessageId === message.id)
+                return;
 
-            const incomingTime = Date.parse(message.createdAt || "") || 0;
-            const currentTime = Date.parse(user.lastChatAt || "") || 0;
-            if (
-              incomingTime < currentTime ||
-              (incomingTime === currentTime &&
-                String(message.id) <= String(user.latestMessageId || ""))
-            )
-              return;
+              const incomingTime = Date.parse(message.createdAt || "") || 0;
+              const currentTime = Date.parse(user.lastChatAt || "") || 0;
+              if (
+                incomingTime < currentTime ||
+                (incomingTime === currentTime &&
+                  String(message.id) <= String(user.latestMessageId || ""))
+              )
+                return;
 
-            user.latestMessageId = message.id;
-            user.recentMessage = message.deleted
-              ? "This message was deleted"
-              : message.message;
-            user.lastChatAt = message.createdAt;
-            cachedUsers.sort(
-              (a, b) =>
-                (Date.parse(b.lastChatAt || "") || 0) -
-                (Date.parse(a.lastChatAt || "") || 0),
-            );
-          }),
+              user.latestMessageId = message.id;
+              user.recentMessage = message.deleted
+                ? "This message was deleted"
+                : message.message;
+              user.lastChatAt = message.createdAt;
+              cachedUsers.sort(
+                (a, b) =>
+                  (Date.parse(b.lastChatAt || "") || 0) -
+                  (Date.parse(a.lastChatAt || "") || 0),
+              );
+            },
+          ),
         );
       }
       if (data.type === "message_edited" || data.type === "message_deleted") {
         dispatch(
-          userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
-            const user = cachedUsers.find(
-              (candidate) => candidate.latestMessageId === data.messageId,
-            );
-            if (user) {
-              user.recentMessage =
-                data.type === "message_deleted"
-                  ? "This message was deleted"
-                  : data.message;
-            }
-          }),
+          userApis.util.updateQueryData(
+            "getUsers",
+            undefined,
+            (cachedUsers) => {
+              const user = cachedUsers.find(
+                (candidate) => candidate.latestMessageId === data.messageId,
+              );
+              if (user) {
+                user.recentMessage =
+                  data.type === "message_deleted"
+                    ? "This message was deleted"
+                    : data.message;
+              }
+            },
+          ),
         );
       }
       if (data.type === "notification" && data.notification?.id) {
@@ -163,18 +175,34 @@ export default function Chat() {
       }
       if (data.type === "seen_update") {
         dispatch(apiSlice.util.invalidateTags(["Conversation", "User"]));
-        dispatch(userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
-          const conversation = cachedUsers.find((candidate) => candidate.id === data.conversationId);
-          if (conversation) conversation.unreadCount = 0;
-        }));
+        dispatch(
+          userApis.util.updateQueryData(
+            "getUsers",
+            undefined,
+            (cachedUsers) => {
+              const conversation = cachedUsers.find(
+                (candidate) => candidate.id === data.conversationId,
+              );
+              if (conversation) conversation.unreadCount = 0;
+            },
+          ),
+        );
       }
       if (data.type === "notifications_read") {
         dispatch(apiSlice.util.invalidateTags(["Notifications", "User"]));
         if (data.conversationId) {
-          dispatch(userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
-            const conversation = cachedUsers.find((candidate) => candidate.id === data.conversationId);
-            if (conversation) conversation.unreadCount = 0;
-          }));
+          dispatch(
+            userApis.util.updateQueryData(
+              "getUsers",
+              undefined,
+              (cachedUsers) => {
+                const conversation = cachedUsers.find(
+                  (candidate) => candidate.id === data.conversationId,
+                );
+                if (conversation) conversation.unreadCount = 0;
+              },
+            ),
+          );
         }
       }
       if (data.type === "online_list") setOnlineUsers(data.users || []);
@@ -281,9 +309,29 @@ export default function Chat() {
     [apiUsers, onlineUsers, liveLastSeen],
   );
 
-  const conversations: ChatUser[] = apiConversations.map((user) => users.find((item) => item.id === user.id) || ({
-    id: user.id, name: user.name, email: user.email, avatar: user.avatar || "", recentMessage: user.recentMessage || "", lastChatAt: user.lastChatAt, latestMessageId: user.latestMessageId, lastChatTime: user.lastChatAt ? new Date(user.lastChatAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "", chats: [], isOnline: onlineUsers.includes(user.id), typing: false, unreadCount: user.unreadCount || 0, lastSeen: liveLastSeen[user.id] || user.lastSeen || "",
-  }));
+  const conversations: ChatUser[] = apiConversations.map(
+    (user) =>
+      users.find((item) => item.id === user.id) || {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar || "",
+        recentMessage: user.recentMessage || "",
+        lastChatAt: user.lastChatAt,
+        latestMessageId: user.latestMessageId,
+        lastChatTime: user.lastChatAt
+          ? new Date(user.lastChatAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : "",
+        chats: [],
+        isOnline: onlineUsers.includes(user.id),
+        typing: false,
+        unreadCount: user.unreadCount || 0,
+        lastSeen: liveLastSeen[user.id] || user.lastSeen || "",
+      },
+  );
 
   const activeSelectedUser = selectedUser
     ? users.find((candidate) => candidate.id === selectedUser.id) ||
@@ -301,8 +349,10 @@ export default function Chat() {
   }
 
   return (
-    <div className="theme-app flex h-dvh min-h-0 min-w-0 overflow-hidden bg-[var(--app-bg)]">
-      <div className={`${selectedUser || selectedGroup ? "hidden md:block" : "block"} h-full min-h-0 shrink-0 md:block`}>
+    <div className="theme-app flex h-dvh min-h-0 min-w-0 w-full overflow-hidden bg-[var(--app-bg)]">
+      <div
+        className={`${selectedUser || selectedGroup ? "hidden md:block" : "block"} h-full min-h-0 w-full shrink-0 md:w-auto md:block`}
+      >
         <Sidebar
           users={[...conversations].sort(
             (a, b) =>
@@ -337,7 +387,9 @@ export default function Chat() {
       </div>
 
       {/* CHAT AREA */}
-      <div className={`${selectedUser || selectedGroup ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
+      <div
+        className={`${selectedUser || selectedGroup ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}
+      >
         {selectedUser ? (
           <ChatWindow
             key={selectedUser.id}
@@ -412,9 +464,18 @@ export default function Chat() {
         onClose={() => setIsNewChatOpen(false)}
         onSelect={async (candidate) => {
           try {
-            const result = await startConversation({ userId: candidate.id }).unwrap();
+            const result = await startConversation({
+              userId: candidate.id,
+            }).unwrap();
             setSelectedGroup(null);
-            setSelectedUser({ ...candidate, ...result.user, chats: [], isOnline: onlineUsers.includes(candidate.id), typing: false, unreadCount: 0 });
+            setSelectedUser({
+              ...candidate,
+              ...result.user,
+              chats: [],
+              isOnline: onlineUsers.includes(candidate.id),
+              typing: false,
+              unreadCount: 0,
+            });
             setIsNewChatOpen(false);
           } catch {
             toast.error("Could not start this conversation");
