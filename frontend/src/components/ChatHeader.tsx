@@ -253,7 +253,20 @@ export default function ChatHeader({
             type="button"
             aria-label="Video call"
             title="Video call"
-            onClick={() => { if (!isOnline) { toast("This person is currently offline.", { duration: 3000, style: { background: "#20163a", color: "#fff", borderRadius: "12px" } }); return; } onStartCall?.("video"); }}
+            onClick={() => {
+              if (!isOnline) {
+                toast("This person is currently offline.", {
+                  duration: 3000,
+                  style: {
+                    background: "#20163a",
+                    color: "#fff",
+                    borderRadius: "12px",
+                  },
+                });
+                return;
+              }
+              onStartCall?.("video");
+            }}
             disabled={type !== "user"}
             className="rounded-full p-2.5 text-gray-700 transition hover:bg-gray-100"
           >
@@ -263,7 +276,20 @@ export default function ChatHeader({
             type="button"
             aria-label="Voice call"
             title="Voice call"
-            onClick={() => { if (!isOnline) { toast("This person is currently offline.", { duration: 3000, style: { background: "#20163a", color: "#fff", borderRadius: "12px" } }); return; } onStartCall?.("audio"); }}
+            onClick={() => {
+              if (!isOnline) {
+                toast("This person is currently offline.", {
+                  duration: 3000,
+                  style: {
+                    background: "#20163a",
+                    color: "#fff",
+                    borderRadius: "12px",
+                  },
+                });
+                return;
+              }
+              onStartCall?.("audio");
+            }}
             disabled={type !== "user"}
             className="rounded-full p-2.5 text-gray-700 transition hover:bg-gray-100"
           >
@@ -425,14 +451,14 @@ export default function ChatHeader({
 
       {type === "group" ? (
         openProfile && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#181424] p-6 text-center shadow-2xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/55 p-3 backdrop-blur-[2px] sm:p-4">
+            <div className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-[var(--modal-border)] bg-[var(--modal-surface)] p-5 text-center text-[var(--modal-text)] shadow-2xl sm:p-6">
               <GroupAvatar
                 name={group?.name || "Group"}
                 imageUrl={group?.groupImage}
                 className="mx-auto h-24 w-24 rounded-full border-2 border-cyan-400 object-cover"
               />
-              <h2 className="mt-4 text-xl font-semibold text-white">
+              <h2 className="mt-4 text-xl font-semibold text-[var(--modal-text)]">
                 {group?.name}
               </h2>
               <p className="mt-1 text-sm text-gray-400">
@@ -442,13 +468,13 @@ export default function ChatHeader({
                 {group?.members?.map((member) => (
                   <div
                     key={member.id}
-                    className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2 text-sm text-gray-200"
+                    className="flex items-center justify-between rounded-xl border border-[var(--modal-border)] bg-[var(--modal-input)] px-3 py-2.5 text-sm text-[var(--modal-text)]"
                   >
                     <span>{member.name}</span>
                     {(member.isAdmin ||
                       group.admins?.includes(member.id) ||
                       group.createdBy === member.id) && (
-                      <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-xs text-purple-300">
+                      <span className="rounded-full bg-purple-500/15 px-2.5 py-1 text-xs font-medium text-[var(--modal-accent)]">
                         Admin
                       </span>
                     )}

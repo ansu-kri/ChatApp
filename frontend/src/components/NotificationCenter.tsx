@@ -6,7 +6,11 @@ type Props = {
   onChatClick: () => void;
 };
 
-export default function NotificationCenter({ active, unreadChats, onChatClick }: Props) {
+export default function NotificationCenter({
+  active,
+  unreadChats,
+  onChatClick,
+}: Props) {
   // This badge represents unread conversations. Call and activity notifications
   // are handled in the notification center and must not keep the Chats badge lit.
   const badgeCount = unreadChats;

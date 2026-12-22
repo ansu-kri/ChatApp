@@ -148,8 +148,10 @@ export default function Sidebar({
   };
   const filteredUsers = useMemo(
     () =>
-      users.filter((user) =>
-        user.name.toLowerCase().includes(search.toLowerCase()) || (user.email || "").toLowerCase().includes(search.toLowerCase()),
+      users.filter(
+        (user) =>
+          user.name.toLowerCase().includes(search.toLowerCase()) ||
+          (user.email || "").toLowerCase().includes(search.toLowerCase()),
       ),
     [users, search],
   );
@@ -469,7 +471,10 @@ export default function Sidebar({
                     </span>
                     {group.lastMessageAt && (
                       <span className="shrink-0 text-[11px] text-[#667781]">
-                        {new Date(group.lastMessageAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        {new Date(group.lastMessageAt).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </span>
                     )}
                   </span>

@@ -92,17 +92,20 @@ export default function ChatWindow({
     }));
 
     setMessages(normalized);
-
   }, [oldMessages, user.id]);
 
   // ================= MARK AS SEEN =================
   useEffect(() => {
     if (!me?.id || !user?.id) return;
 
-    dispatch(userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
-      const conversation = cachedUsers.find((candidate) => candidate.id === user.id);
-      if (conversation) conversation.unreadCount = 0;
-    }));
+    dispatch(
+      userApis.util.updateQueryData("getUsers", undefined, (cachedUsers) => {
+        const conversation = cachedUsers.find(
+          (candidate) => candidate.id === user.id,
+        );
+        if (conversation) conversation.unreadCount = 0;
+      }),
+    );
 
     const markRead = () => {
       sendSocketMessage({
@@ -347,7 +350,7 @@ export default function ChatWindow({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-screen bg-gradient-to-br from-[#20163a] via-[#20163a] to-[#0b0814] ">
+    <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-gradient-to-br from-[#20163a] via-[#20163a] to-[#0b0814]">
       {/* HEADER */}
       <div className="shadow-sm">
         <ChatHeader
@@ -392,7 +395,7 @@ export default function ChatWindow({
           </div>
 
           {/* INPUT */}
-          <div className="sticky bottom-0 px-4 md:px-8 py-4 bg-white/800 backdrop-blur-xl">
+          <div className="chat-composer sticky bottom-0 shrink-0 px-3 md:px-8 py-2 md:py-4 bg-white/800 backdrop-blur-xl">
             <div className="max-w-5xl mx-auto bg-white/800 rounded-2xl shadow-md px-3 py-2">
               <MessageInput
                 message={message}

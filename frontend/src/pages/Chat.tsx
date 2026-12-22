@@ -301,8 +301,8 @@ export default function Chat() {
   }
 
   return (
-    <div className="h-screen flex bg-[#f5f7fb] overflow-hidden">
-      <div className={`${selectedUser ? "hidden sm:block" : "block"} sm:block`}>
+    <div className="theme-app flex h-dvh min-h-0 min-w-0 overflow-hidden bg-[var(--app-bg)]">
+      <div className={`${selectedUser || selectedGroup ? "hidden md:block" : "block"} h-full min-h-0 shrink-0 md:block`}>
         <Sidebar
           users={[...conversations].sort(
             (a, b) =>
@@ -337,7 +337,7 @@ export default function Chat() {
       </div>
 
       {/* CHAT AREA */}
-      <div className="flex-1 flex flex-col">
+      <div className={`${selectedUser || selectedGroup ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
         {selectedUser ? (
           <ChatWindow
             key={selectedUser.id}

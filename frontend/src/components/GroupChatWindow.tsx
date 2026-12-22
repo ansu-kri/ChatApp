@@ -349,7 +349,7 @@ export default function GroupChatWindow({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-screen bg-gradient-to-br from-[#20163a] via-[#20163a] to-[#0b0814]">
+    <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-gradient-to-br from-[#20163a] via-[#20163a] to-[#0b0814]">
       <ChatHeader
         type="group"
         group={group}
@@ -360,7 +360,7 @@ export default function GroupChatWindow({
         groupActionLoading={isLeaving || isDeleting}
       />
 
-      <div className="px-4 py-3 border-b border-white/5">
+      <div className="group-members-panel shrink-0 px-4 py-3 border-b border-white/5">
         <h3 className="text-sm text-gray-400 mb-2 text-center">Members</h3>
 
         <div className="flex flex-wrap justify-center gap-3">
@@ -444,7 +444,7 @@ export default function GroupChatWindow({
         </div>
       </div>
 
-      <div className="sticky bottom-0 px-4 md:px-8 py-4">
+      <div className="chat-composer sticky bottom-0 shrink-0 px-3 md:px-8 py-2 md:py-4">
         <GroupMessageInput
           message={message}
           setMessage={setMessage}
