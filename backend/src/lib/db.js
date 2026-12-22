@@ -6,9 +6,14 @@ const connectDB = async () => {
 
     const options = process.env.DATABASE_NAME
         ? { dbName: process.env.DATABASE_NAME }
-        : undefined;
-    await mongoose.connect(uri, options);
-    console.log("MongoDB connected");
+        : {};
+    options.serverSelectionTimeoutMS = 10000;
+    try {
+        await mongoose.connect(uri, options);
+        console.log("MongoDB connected");
+    } catch (error) {
+        throw new Error(`MongoDB connection failed: ${error.message}`);
+    }
 };
 
 module.exports = connectDB
