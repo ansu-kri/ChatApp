@@ -395,17 +395,15 @@ export default function ChatWindow({
           </div>
 
           {/* INPUT */}
-          <div className="chat-composer sticky bottom-0 shrink-0 px-3 md:px-8 py-2 md:py-4 bg-white/800 backdrop-blur-xl">
-            <div className="max-w-5xl mx-auto bg-white/800 rounded-2xl shadow-md px-3 py-2">
-              <MessageInput
-                message={message}
-                setMessage={setMessage}
-                onSend={sendMessage}
-                socket={socket}
-                meId={me?.id}
-                receiverId={user.id}
-              />
-            </div>
+          <div className="chat-composer sticky bottom-0 shrink-0 bg-transparent px-2 py-1.5 md:px-6 md:py-2">
+            <MessageInput
+              message={message}
+              setMessage={setMessage}
+              onSend={sendMessage}
+              socket={socket}
+              meId={me?.id}
+              receiverId={user.id}
+            />
           </div>
         </div>
         {contactInfoOpen && (

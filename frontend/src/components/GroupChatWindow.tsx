@@ -444,7 +444,7 @@ export default function GroupChatWindow({
         </div>
       </div>
 
-      <div className="chat-composer sticky bottom-0 shrink-0 px-3 md:px-8 py-2 md:py-4">
+      <div className="chat-composer sticky bottom-0 shrink-0 bg-transparent px-2 py-1.5 md:px-6 md:py-2">
         <GroupMessageInput
           message={message}
           setMessage={setMessage}

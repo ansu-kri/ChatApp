@@ -129,8 +129,8 @@ export default function GroupMessageInput({
   };
 
   return (
-    <div className="w-full px-2 sm:px-4">
-      <div className="message-input-row flex flex-wrap items-center gap-2 sm:flex-nowrap sm:items-end sm:gap-3 bg-white/80 backdrop-blur-xl border border-gray-200 shadow-lg rounded-2xl p-2 sm:p-3">
+    <div className="mx-auto w-full min-w-0 max-w-5xl">
+      <div className="message-input-row flex min-w-0 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-2 py-1.5">
         <input
           ref={fileInputRef}
           type="file"
@@ -139,7 +139,7 @@ export default function GroupMessageInput({
           onChange={handleFileChange}
         />
 
-        <div className="message-input-tools flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-start sm:gap-2">
+        <div className="message-input-tools flex shrink-0 items-center gap-1">
           <button
             onClick={() => setShowEmoji(!showEmoji)}
             className="p-2 rounded-xl hover:bg-gray-100 active:scale-95 transition"
@@ -180,7 +180,7 @@ export default function GroupMessageInput({
               onSend();
             }
           }}
-          className="message-text-field min-w-0 flex-[1_1_150px] bg-transparent outline-none text-gray-700 placeholder:text-gray-400 px-2 py-2"
+          className="message-text-field min-w-0 flex-1 bg-transparent px-1.5 py-2 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
           placeholder="Type a message..."
         />
 
@@ -189,7 +189,7 @@ export default function GroupMessageInput({
             stopTyping();
             onSend();
           }}
-          className="message-send-button shrink-0 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 active:scale-95 transition text-white px-4 sm:px-6 py-2 rounded-xl shadow-md font-medium"
+          className="message-send-button shrink-0 rounded-lg bg-[var(--accent)] px-3 py-2 text-sm font-medium text-white transition-colors hover:brightness-95 active:scale-[0.98]"
         >
           Send
         </button>

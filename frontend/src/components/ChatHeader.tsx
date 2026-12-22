@@ -5,6 +5,8 @@ import {
   CheckSquare,
   LogOut,
   MoreVertical,
+  Moon,
+  Sun,
   Phone,
   Search,
   Timer,
@@ -19,6 +21,7 @@ import GroupAvatar from "./GroupAvatar";
 import UserAvatar from "./UserAvatar";
 import { useGetMeQuery } from "@/app/userApi";
 import toast from "react-hot-toast";
+import { useTheme } from "../app/ThemeContext";
 
 type GroupType = {
   id: string;
@@ -57,6 +60,7 @@ export default function ChatHeader({
   onStartCall,
 }: Props) {
   const [logout, { isLoading }] = useLogoutMutation();
+  const { theme, toggleTheme } = useTheme();
 
   const navigate = useNavigate();
   const [openProfile, setOpenProfile] = useState(false);
@@ -428,6 +432,18 @@ export default function ChatHeader({
                   </>
                 )}
                 <div className="my-2 border-t border-gray-200" />
+                                <button
+                  role="menuitem"
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    toggleTheme();
+                  }}
+                  className="flex h-10 w-full items-center gap-4 px-4 text-left text-sm transition hover:bg-gray-100"
+                >
+                  {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                  <span>Switch to {theme === "dark" ? "light" : "dark"} theme</span>
+                </button>
                 <button
                   role="menuitem"
                   type="button"
