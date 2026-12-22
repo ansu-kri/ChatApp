@@ -72,7 +72,10 @@ const login = async (req, res) => {
     { $set: { lastSeen: now } },
   );
   if (!isFormRequest) {
-    const token = createLegacyAccessToken({ userId: String(user._id) });
+    const token = createLegacyAccessToken({
+      user_id: String(user._id),
+      email: user.email,
+    });
     return res.json({
       message: "Login successful",
       token,

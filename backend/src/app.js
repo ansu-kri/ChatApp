@@ -15,8 +15,6 @@ const app = express();
 const allowedOrigins = new Set([
   "http://localhost:5173",
   "http://localhost:3000",
-  "https://whats-app-clone-322k.vercel.app",
-  "https://whats-app-clone-gules-six.vercel.app",
   process.env.FRONTEND_URL,
   process.env.CLIENT_URL,
 ].filter(Boolean));

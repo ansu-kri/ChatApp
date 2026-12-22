@@ -477,8 +477,16 @@ export default function Chat() {
               unreadCount: 0,
             });
             setIsNewChatOpen(false);
-          } catch {
-            toast.error("Could not start this conversation");
+          } catch (error: any) {
+            if (error?.status === "FETCH_ERROR") {
+              toast.error("Cannot reach the server. Please start the backend and try again.");
+            } else {
+              toast.error(
+                error?.data?.detail ||
+                  error?.data?.message ||
+                  "Could not start this conversation",
+              );
+            }
           }
         }}
       />

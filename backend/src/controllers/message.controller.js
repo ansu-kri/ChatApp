@@ -26,12 +26,20 @@ const startConversation = async (req, res) => {
   if (!otherUser) throw new HttpError(404, "User not found");
   const participantIds = [userId, otherUserId].sort();
   const conversationId = participantIds.join(":");
-  try {
-    await collection("direct_conversations").updateOne(
+  const existingConversation = await collection("direct_conversations").findOne({
+    $or: [
       { _id: conversationId },
-      { $setOnInsert: { participants: participantIds, createdAt: new Date() } },
-      { upsert: true },
-    );
+      { participants: { $all: participantIds } },
+    ],
+  });
+  try {
+    if (!existingConversation) {
+      await collection("direct_conversations").updateOne(
+        { _id: conversationId },
+        { $setOnInsert: { participants: participantIds, createdAt: new Date() } },
+        { upsert: true },
+      );
+    }
   } catch (error) {
     if (error.code !== 11000) throw error;
   }
