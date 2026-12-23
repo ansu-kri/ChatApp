@@ -7,7 +7,6 @@ import { Toaster } from "react-hot-toast";
 import App from "./App";
 import { store } from "./app/store";
 import { ThemeProvider } from "./app/ThemeContext";
-import ThemeToggle from "./components/ThemeToggle";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -16,7 +15,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <ThemeProvider>
           <App />
-          <ThemeToggle />
           <Toaster position="bottom-right" />
         </ThemeProvider>
       </BrowserRouter>

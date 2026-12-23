@@ -9,8 +9,6 @@ import {
   LockKeyhole,
   MessageCircle,
   MoreHorizontal,
-  Moon,
-  Sun,
   Phone,
   Plus,
   Search,
@@ -29,7 +27,6 @@ import { useLogoutMutation } from "../app/auth/authApi";
 import { useMarkAllReadMutation } from "../app/messageApi";
 import { useNavigate } from "react-router-dom";
 import AccountModal from "./AccountModal";
-import { useTheme } from "../app/ThemeContext";
 
 export interface Group {
   id: string;
@@ -113,7 +110,6 @@ export default function Sidebar({
   const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { data: me } = useGetMeQuery();
-  const { theme, toggleTheme } = useTheme();
   const [logout] = useLogoutMutation();
   const [markAllRead] = useMarkAllReadMutation();
 
@@ -319,18 +315,6 @@ export default function Sidebar({
                     >
                       <LockKeyhole size={17} />
                       App lock
-                    </button>
-                                                            <button
-                      role="menuitem"
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        toggleTheme();
-                      }}
-                      className="flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm hover:bg-[#f5f6f6]"
-                    >
-                      {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-                      Switch to {theme === "dark" ? "light" : "dark"} theme
                     </button>
                 <button
                       role="menuitem"
