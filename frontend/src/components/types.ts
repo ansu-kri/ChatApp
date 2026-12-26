@@ -6,6 +6,8 @@ export type ChatMessage = {
   attachmentUrl?: string;
   mediaType?: string;
   fileName?: string;
+  mediaPublicId?: string;
+  mediaResourceType?: string;
   voiceMessage?: boolean;
   durationSeconds?: number;
   createdAt: string;
@@ -58,6 +60,8 @@ export interface GroupMessage {
   attachmentUrl?: string;
   mediaType?: string;
   fileName?: string;
+  mediaPublicId?: string;
+  mediaResourceType?: string;
   voiceMessage?: boolean;
   durationSeconds?: number;
   createdAt: string;

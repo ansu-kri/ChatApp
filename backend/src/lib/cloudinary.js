@@ -23,8 +23,4 @@ const uploadToCloudinary = async (fileBuffer, options = {}) => {
     });
 };
 
-const deleteFromCloudinary = async (publicId) => {
-    return cloudinary.uploader.destroy(publicId);
-};
-
-module.exports =  { cloudinary, uploadToCloudinary, deleteFromCloudinary };
+module.exports = { cloudinary, uploadToCloudinary };

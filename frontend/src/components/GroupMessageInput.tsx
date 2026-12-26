@@ -115,6 +115,8 @@ export default function GroupMessageInput({
           attachmentUrl: uploaded.mediaUrl,
           mediaType: uploaded.mediaType,
           fileName: uploaded.fileName,
+          mediaPublicId: uploaded.publicId,
+          mediaResourceType: uploaded.resourceType,
         }),
       );
       stopTyping();

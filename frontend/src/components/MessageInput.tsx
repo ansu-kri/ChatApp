@@ -117,6 +117,8 @@ export default function MessageInput({
           attachmentUrl: uploaded.mediaUrl,
           mediaType: uploaded.mediaType,
           fileName: uploaded.fileName,
+          mediaPublicId: uploaded.publicId,
+          mediaResourceType: uploaded.resourceType,
         }),
       );
       stopTyping();

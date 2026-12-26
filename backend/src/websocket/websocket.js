@@ -462,6 +462,8 @@ const handlePrivateEvent = async (userId, socket, event) => {
       attachmentUrl: attachmentUrl ?? null,
       mediaType: event.mediaType ?? null,
       fileName: event.fileName ?? null,
+      mediaPublicId: event.mediaPublicId ?? null,
+      mediaResourceType: event.mediaResourceType ?? null,
       voiceMessage: Boolean(event.voiceMessage),
       durationSeconds:
         typeof duration === "number" && duration >= 0 && duration <= 3600
@@ -561,6 +563,8 @@ const handleGroupEvent = async (userId, socket, roomId, event) => {
     attachmentUrl: attachmentUrl ?? null,
     mediaType: event.mediaType ?? null,
     fileName: event.fileName ?? null,
+    mediaPublicId: event.mediaPublicId ?? null,
+    mediaResourceType: event.mediaResourceType ?? null,
     voiceMessage: Boolean(event.voiceMessage),
     durationSeconds:
       typeof event.durationSeconds === "number" &&
@@ -586,6 +590,8 @@ const handleGroupEvent = async (userId, socket, roomId, event) => {
       attachmentUrl: attachmentUrl ?? null,
       mediaType: event.mediaType ?? null,
       fileName: event.fileName ?? null,
+      mediaPublicId: event.mediaPublicId ?? null,
+      mediaResourceType: event.mediaResourceType ?? null,
       voiceMessage: doc.voiceMessage,
       durationSeconds: doc.durationSeconds,
       createdAt: iso(now, true),

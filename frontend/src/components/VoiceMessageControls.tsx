@@ -146,6 +146,8 @@ export default function VoiceMessageControls({
           attachmentUrl: u.mediaUrl,
           mediaType: u.mediaType,
           fileName: u.fileName,
+          mediaPublicId: u.publicId,
+          mediaResourceType: u.resourceType,
           voiceMessage: true,
           durationSeconds: seconds,
         }),

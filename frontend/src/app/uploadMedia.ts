@@ -4,6 +4,9 @@ export type UploadedMedia = {
   mediaUrl: string;
   mediaType: string;
   fileName: string;
+  secureUrl?: string;
+  publicId?: string;
+  resourceType?: string;
 };
 
 export function uploadMedia(

@@ -22,6 +22,10 @@ export default function GroupAvatar({ name, imageUrl, className }: Props) {
     const sourceUrl = imageUrl.startsWith("http")
       ? imageUrl
       : new URL(imageUrl, API_BASE_URL).toString();
+    if (new URL(sourceUrl).hostname.endsWith(".cloudinary.com")) {
+      setSrc(sourceUrl);
+      return () => { active = false; };
+    }
     const token = localStorage.getItem("token");
 
     fetch(sourceUrl, {

@@ -28,6 +28,10 @@ export default function UserAvatar({
     const url = imageUrl.startsWith("http")
       ? imageUrl
       : new URL(imageUrl, API_BASE_URL).toString();
+    if (new URL(url).hostname.endsWith(".cloudinary.com")) {
+      setSrc(url);
+      return () => { active = false; };
+    }
     const token = localStorage.getItem("token");
     fetch(url, {
       headers:

@@ -82,6 +82,8 @@ export default function ChatWindow({
       attachmentUrl: m.attachmentUrl,
       mediaType: m.mediaType,
       fileName: m.fileName,
+      mediaPublicId: m.mediaPublicId,
+      mediaResourceType: m.mediaResourceType,
       voiceMessage: m.voiceMessage,
       durationSeconds: m.durationSeconds,
       createdAt: m.createdAt,

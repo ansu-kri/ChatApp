@@ -78,6 +78,8 @@ const getConversation = async (req, res) => {
       attachmentUrl: doc.attachmentUrl || doc.image || null,
       mediaType: doc.mediaType || (doc.image ? "image/jpeg" : null),
       fileName: doc.fileName || null,
+      mediaPublicId: doc.mediaPublicId || null,
+      mediaResourceType: doc.mediaResourceType || null,
       voiceMessage: Boolean(doc.voiceMessage),
       durationSeconds: doc.durationSeconds ?? null,
       createdAt: iso(doc.createdAt, true),

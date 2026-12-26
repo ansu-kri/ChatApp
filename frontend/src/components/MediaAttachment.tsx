@@ -21,8 +21,15 @@ export default function MediaAttachment({
   useEffect(() => {
     let active = true;
     let objectUrl = "";
+    const sourceUrl = url.startsWith("http") ? url : `${API_BASE_URL}${url}`;
+    setSrc("");
+    setError("");
+    if (new URL(sourceUrl).hostname.endsWith(".cloudinary.com")) {
+      setSrc(sourceUrl);
+      return () => { active = false; };
+    }
     const token = localStorage.getItem("token");
-    fetch(url.startsWith("http") ? url : `${API_BASE_URL}${url}`, {
+    fetch(sourceUrl, {
       headers: token ? { authorization: `Bearer ${token}` } : {},
     })
       .then(async (response) => {

@@ -87,6 +87,8 @@ const serializeGroupMessage = (message) => ({
   attachmentUrl: message.attachmentUrl ?? null,
   mediaType: message.mediaType ?? null,
   fileName: message.fileName ?? null,
+  mediaPublicId: message.mediaPublicId ?? null,
+  mediaResourceType: message.mediaResourceType ?? null,
   voiceMessage: Boolean(message.voiceMessage),
   durationSeconds: message.durationSeconds ?? null,
   createdAt: iso(message.createdAt, true),
