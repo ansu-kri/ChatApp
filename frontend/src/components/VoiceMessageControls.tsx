@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AudioLines, Mic, Square } from "lucide-react";
 import { uploadMedia } from "../app/uploadMedia";
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
   message: string;
   setMessage: (v: string) => void;
   onBeforeSend?: () => void;
+  registerSendHandler?: (handler: (() => void) | null) => void;
 };
 const fmt = (n: number) =>
   `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
@@ -20,6 +21,7 @@ export default function VoiceMessageControls({
   message,
   setMessage,
   onBeforeSend,
+  registerSendHandler,
 }: Props) {
   const speechRec = useRef<any>(null),
     rec = useRef<MediaRecorder | null>(null),
@@ -117,7 +119,7 @@ export default function VoiceMessageControls({
     D(0);
     E("");
   };
-  const send = async () => {
+  const send = useCallback(async () => {
     if (!blob || !meId || !socket || socket.readyState !== WebSocket.OPEN) {
       E("Chat is reconnecting. Keep this recording and try again.");
       return;
@@ -132,6 +134,9 @@ export default function VoiceMessageControls({
         P,
       );
       onBeforeSend?.();
+      if (socket.readyState !== WebSocket.OPEN) {
+        throw new Error("Chat disconnected while uploading. Keep this recording and try again.");
+      }
       socket.send(
         JSON.stringify({
           type: groupId ? "group_message" : "message",
@@ -151,7 +156,11 @@ export default function VoiceMessageControls({
       P(null);
       E(e instanceof Error ? e.message : "Voice upload failed.");
     }
-  };
+  }, [blob, meId, socket, groupId, receiverId, seconds, onBeforeSend, clear]);
+  useEffect(() => {
+    registerSendHandler?.(blob && !recording ? () => { void send(); } : null);
+    return () => registerSendHandler?.(null);
+  }, [registerSendHandler, send, blob, recording]);
   const speechToText = () => {
     const w = window as any,
       SR = w.SpeechRecognition || w.webkitSpeechRecognition;

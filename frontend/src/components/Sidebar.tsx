@@ -431,7 +431,7 @@ export default function Sidebar({
                         {user.typing
                           ? "typing..."
                           : user.lastChatAt
-                            ? user.recentMessage || "This message was deleted"
+                            ? user.recentMessage || "Attachment"
                             : "No messages yet"}
                       </span>
                       {!!user.unreadCount && (
@@ -467,7 +467,7 @@ export default function Sidebar({
                   </span>
                   <span className="mt-1 flex items-center justify-between gap-2">
                     <span className="truncate text-[13px] text-[#667781]">
-                      {group.lastMessage || `${group.members.length} members`}
+                      {group.lastMessage || (group.lastMessageAt ? "Attachment" : `${group.members.length} members`)}
                     </span>
                     {group.lastMessageAt && (
                       <span className="shrink-0 text-[11px] text-[#667781]">

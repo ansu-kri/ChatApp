@@ -206,7 +206,9 @@ const listForUser = async (req, res) => {
       ...serializeGroup(group, await serializeMembers(group.members || [])),
       lastMessage: latestMessage?.deleted
         ? "This message was deleted"
-        : latestMessage?.message || "",
+        : latestMessage?.voiceMessage || latestMessage?.mediaType?.startsWith("audio/") || /^voice-message\./i.test(latestMessage?.fileName || "")
+          ? "\uD83C\uDFA4 Voice message"
+          : latestMessage?.message || "",
       lastMessageAt: latestMessage ? iso(latestMessage.createdAt, true) : null,
       unreadCount: unreadCounts.get(groupId) || 0,
     });

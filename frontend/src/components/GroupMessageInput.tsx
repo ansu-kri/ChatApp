@@ -20,6 +20,11 @@ export default function GroupMessageInput({
   meId,
   groupId,
 }: Props) {
+  const voiceSendRef = useRef<(() => void) | null>(null);
+  const registerVoiceSend = useCallback((handler: (() => void) | null) => {
+    voiceSendRef.current = handler;
+  }, []);
+
   const typingActiveRef = useRef(false);
   const typingStartRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -161,6 +166,7 @@ export default function GroupMessageInput({
             message={message}
             setMessage={setMessage}
             onBeforeSend={stopTyping}
+            registerSendHandler={registerVoiceSend}
           />
         </div>
 
@@ -176,6 +182,10 @@ export default function GroupMessageInput({
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
+              if (voiceSendRef.current) {
+                voiceSendRef.current();
+                return;
+              }
               stopTyping();
               onSend();
             }
@@ -186,6 +196,10 @@ export default function GroupMessageInput({
 
         <button
           onClick={() => {
+            if (voiceSendRef.current) {
+              voiceSendRef.current();
+              return;
+            }
             stopTyping();
             onSend();
           }}

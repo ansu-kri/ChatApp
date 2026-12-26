@@ -118,6 +118,9 @@ const listUsers = async (req, res) => {
         latestMessageId: { $first: { $toString: "$_id" } },
         latestMessage: { $first: "$message" },
         latestMessageDeleted: { $first: "$deleted" },
+        latestMessageVoice: { $first: "$voiceMessage" },
+        latestMessageMediaType: { $first: "$mediaType" },
+        latestMessageFileName: { $first: "$fileName" },
         lastChatAt: { $first: "$createdAt" },
       },
     },
@@ -126,9 +129,9 @@ const listUsers = async (req, res) => {
     latestMessages.set(item._id, {
       recentMessage: item.latestMessageDeleted
         ? "This message was deleted"
-        : item.latestMessage === undefined
-          ? ""
-          : item.latestMessage,
+        : item.latestMessageVoice || item.latestMessageMediaType?.startsWith("audio/") || /^voice-message\./i.test(item.latestMessageFileName || "")
+          ? "🎤 Voice message"
+          : item.latestMessage || "",
       latestMessageId: item.latestMessageId || null,
       lastChatAt: iso(item.lastChatAt, true),
     });

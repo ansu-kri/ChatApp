@@ -87,8 +87,21 @@ export default function Chat() {
               const user = cachedUsers.find(
                 (candidate) => candidate.id === conversationId,
               );
-              if (!user || !message.id || user.latestMessageId === message.id)
+              if (!user || !message.id) return;
+
+              const preview = message.deleted
+                ? "This message was deleted"
+                : message.voiceMessage ||
+                    message.mediaType?.startsWith("audio/") ||
+                    /^voice-message\./i.test(message.fileName || "")
+                  ? "\uD83C\uDFA4 Voice message"
+                  : message.message || "";
+
+              if (user.latestMessageId === message.id) {
+                user.recentMessage = preview;
+                user.lastChatAt = message.createdAt || user.lastChatAt;
                 return;
+              }
 
               const incomingTime = Date.parse(message.createdAt || "") || 0;
               const currentTime = Date.parse(user.lastChatAt || "") || 0;
@@ -100,9 +113,7 @@ export default function Chat() {
                 return;
 
               user.latestMessageId = message.id;
-              user.recentMessage = message.deleted
-                ? "This message was deleted"
-                : message.message;
+              user.recentMessage = preview;
               user.lastChatAt = message.createdAt;
               cachedUsers.sort(
                 (a, b) =>

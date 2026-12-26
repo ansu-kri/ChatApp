@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useDispatch } from "react-redux";
+import apiSlice from "@/app/api";
 import type { Group } from "../components/Sidebar";
 import ChatHeader from "./ChatHeader";
 import UserAvatar from "./UserAvatar";
@@ -35,6 +37,7 @@ export default function GroupChatWindow({
   onGroupUpdated,
   setRecentMessages,
 }: Props) {
+  const dispatch = useDispatch();
   const { data: me } = useGetMeQuery();
   const currentUserId = me?.id || "";
 
@@ -190,6 +193,7 @@ export default function GroupChatWindow({
           edited: incoming.edited || false,
           deleted: incoming.deleted || false,
         };
+        dispatch(apiSlice.util.invalidateTags(["Groups"]));
         setMessages((prev) =>
           prev.some((msg) => msg.id === normalized.id)
             ? prev
@@ -199,7 +203,9 @@ export default function GroupChatWindow({
           ...prev,
           [group.id]: normalized.deleted
             ? "This message was deleted"
-            : normalized.message,
+            : normalized.voiceMessage || normalized.mediaType?.startsWith("audio/") || /^voice-message\./i.test(normalized.fileName || "")
+            ? "\uD83C\uDFA4 Voice message"
+            : normalized.message || "",
         }));
         setTypingUsers((current) => {
           const next = { ...current };
@@ -216,6 +222,7 @@ export default function GroupChatWindow({
     };
   }, [
     groupSocket,
+    dispatch,
     group.id,
     currentUserId,
     group.members,

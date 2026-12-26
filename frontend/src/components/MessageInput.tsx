@@ -20,6 +20,11 @@ export default function MessageInput({
   meId,
   receiverId,
 }: Props) {
+  const voiceSendRef = useRef<(() => void) | null>(null);
+  const registerVoiceSend = useCallback((handler: (() => void) | null) => {
+    voiceSendRef.current = handler;
+  }, []);
+
   const typingActiveRef = useRef(false);
   const typingStartRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -163,6 +168,7 @@ export default function MessageInput({
             message={message}
             setMessage={setMessage}
             onBeforeSend={stopTyping}
+            registerSendHandler={registerVoiceSend}
           />
         </div>
 
@@ -178,6 +184,10 @@ export default function MessageInput({
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
+              if (voiceSendRef.current) {
+                voiceSendRef.current();
+                return;
+              }
               stopTyping();
               onSend();
             }
@@ -188,6 +198,10 @@ export default function MessageInput({
 
         <button
           onClick={() => {
+            if (voiceSendRef.current) {
+              voiceSendRef.current();
+              return;
+            }
             stopTyping();
             onSend();
           }}
